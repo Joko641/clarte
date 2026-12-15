@@ -348,7 +348,7 @@
         <div class="mt-auto pt-4 border-t border-zinc-200/50 dark:border-white/10">
           <button type="button" data-nav="settings" class="nav-btn btn-fluid relative z-10 w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-medium text-zinc-700 dark:text-zinc-300">
             <span class="flex items-center gap-3">
-              <svg class="w-5 h-5 opacity-85" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
+              <svg class="w-5 h-5 opacity-85" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
               Paramètres
             </span>
           </button>
@@ -428,7 +428,7 @@
       <section id="view-notes" class="fade-in">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
 
-          <!-- Colonne gauche : Création + Liste des notes -->
+          <!-- Colonne gauche : Recherche + Nouvelle note + Liste des notes -->
           <div class="lg:col-span-5 space-y-3.5">
             <div class="flex items-center gap-2">
               <div class="relative flex-1">
@@ -566,28 +566,7 @@
 
           <!-- Grille des 4 polices avec aperçu réel -->
           <div id="font-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- 1. Arrondi & Doux -->
-            <button
-              type="button"
-              data-font-id="rounded"
-              style="font-family: 'Nunito', sans-serif;"
-              class="font-option-card glass-card text-left rounded-2xl p-5 flex flex-col justify-between gap-4 border-2 border-transparent"
-            >
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Arrondi &amp; Doux</span>
-                  <h3 class="text-lg font-extrabold text-zinc-900 dark:text-white mt-0.5">Nunito</h3>
-                </div>
-                <span class="font-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all">
-                  <svg class="w-3.5 h-3.5 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
-                </span>
-              </div>
-              <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                Des courbes douces et chaleureuses pour une lecture apaisée au quotidien.
-              </p>
-            </button>
-
-            <!-- 2. Moderne & Épuré -->
+            <!-- 1. Moderne & Épuré -->
             <button
               type="button"
               data-font-id="modern"
@@ -605,6 +584,27 @@
               </div>
               <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
                 Un équilibre géométrique limpide, conçu pour une clarté immédiate.
+              </p>
+            </button>
+
+            <!-- 2. Arrondi & Doux -->
+            <button
+              type="button"
+              data-font-id="rounded"
+              style="font-family: 'Nunito', sans-serif;"
+              class="font-option-card glass-card text-left rounded-2xl p-5 flex flex-col justify-between gap-4 border-2 border-transparent"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Arrondi &amp; Doux</span>
+                  <h3 class="text-lg font-extrabold text-zinc-900 dark:text-white mt-0.5">Nunito</h3>
+                </div>
+                <span class="font-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all">
+                  <svg class="w-3.5 h-3.5 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                </span>
+              </div>
+              <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                Des courbes douces et chaleureuses pour une lecture apaisée au quotidien.
               </p>
             </button>
 
@@ -675,7 +675,7 @@
       </button>
 
       <button type="button" data-nav="settings" class="nav-btn-mobile btn-fluid relative z-10 flex-1 py-2 px-2 rounded-xl flex flex-col items-center gap-1 text-zinc-600 dark:text-zinc-400 font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
         <span class="text-[11px]">Paramètres</span>
       </button>
     </div>
@@ -695,7 +695,8 @@
      * 1. CONFIGURATION INVISIBLE PWA, LOGO GITHUB PAGES & ÉCRAN D'ACCUEIL
      * Génère silencieusement les icônes haute définition (180x180, 192x192, 512x512),
      * le manifeste compatible sous-chemins GitHub Pages (start_url: "./") et un
-     * Service Worker léger en Blob pour l'ajout natif à l'écran d'accueil.
+     * Service Worker léger en Blob pour la reconnaissance native par les navigateurs
+     * (icône d'installation dans la barre d'adresse, écran d'accueil, GitHub Pages).
      * =========================================================================
      */
     function generateAppIconDataURL(size) {
@@ -789,40 +790,50 @@
         const manifestURL = URL.createObjectURL(manifestBlob);
         document.getElementById('pwa-manifest')?.setAttribute('href', manifestURL);
 
-        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        // Enregistrement silencieux du Service Worker uniquement sur http: / https: (ex. GitHub Pages)
+        const protocol = window.location ? window.location.protocol : '';
+        if ('serviceWorker' in navigator && (protocol === 'https:' || protocol === 'http:')) {
           const swCode = `
-            self.addEventListener('install', (e) => self.skipWaiting());
-            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-            self.addEventListener('fetch', (e) => {
-              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            self.addEventListener('install', (event) => {
+              event.waitUntil(self.skipWaiting());
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                fetch(event.request).catch(() => caches.match(event.request))
+              );
             });
           `;
           const swBlob = new Blob([swCode], { type: 'application/javascript' });
           const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
+          navigator.serviceWorker.register(swUrl, { scope: './' }).catch(() => {});
         }
       } catch (err) {
-        // Échec silencieux
+        // Échec silencieux sur file:// ou origines restreintes
       }
     }
 
-    let deferredPromptEvent = null;
+    // Capture silencieuse de beforeinstallprompt pour déclenchement programmatique optionnel
+    window.__clarteInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
-      deferredPromptEvent = e;
+      e.preventDefault();
+      window.__clarteInstallPrompt = e;
     });
 
     /**
-     * Sérialise le document HTML complet (incluant les balises injectées à l'exécution)
-     * et déclenche le téléchargement de `clarte.html` de manière fiable sur HTTP(S),
-     * GitHub Pages, `file://` ou dans un cadre restreint / sandboxé.
+     * Sérialise le document HTML vivant complet et déclenche le téléchargement
+     * de `clarte.html` lorsqu'il est invoqué via les helpers cachés.
      */
     function buildSerializedStandaloneHTML() {
       const docClone = document.documentElement.cloneNode(true);
 
-      // Nettoyer les ondulations transitoires et l'ancre cachée
+      // Nettoyer les ondulations transitoires
       docClone.querySelectorAll('.water-ripple').forEach((el) => el.remove());
 
-      // Synchroniser les valeurs actuelles des champs d'édition
+      // Synchroniser les valeurs courantes des champs de formulaire
       const titleInput = docClone.querySelector('#note-title-input');
       const liveTitleInput = document.getElementById('note-title-input');
       if (titleInput && liveTitleInput) {
@@ -869,7 +880,6 @@
           downloadTriggered = true;
         }
 
-        // Repli compatible file:// ou sandbox restreignant l'attribut download
         if (!downloadTriggered) {
           const openedWin = window.open(blobUrl, '_blank', 'noopener,noreferrer');
           if (!openedWin) {
@@ -910,12 +920,17 @@
       }
     }
 
+    function getInstallPromptEvent() {
+      return window.__clarteInstallPrompt || null;
+    }
+
     async function triggerNativeInstallPrompt() {
-      if (!deferredPromptEvent) return false;
+      const promptEvt = getInstallPromptEvent();
+      if (!promptEvt) return false;
       try {
-        deferredPromptEvent.prompt();
-        const choice = await deferredPromptEvent.userChoice;
-        deferredPromptEvent = null;
+        promptEvt.prompt();
+        const choice = await promptEvt.userChoice;
+        window.__clarteInstallPrompt = null;
         return choice && choice.outcome === 'accepted';
       } catch (e) {
         return false;
@@ -927,6 +942,7 @@
       name: 'Clarté',
       downloadApp: triggerStandaloneAppDownload,
       serializeHTML: buildSerializedStandaloneHTML,
+      getInstallPromptEvent: getInstallPromptEvent,
       promptInstall: triggerNativeInstallPrompt
     };
 
