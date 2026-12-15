@@ -695,8 +695,7 @@
      * 1. CONFIGURATION INVISIBLE PWA, LOGO GITHUB PAGES & ÉCRAN D'ACCUEIL
      * Génère silencieusement les icônes haute définition (180x180, 192x192, 512x512),
      * le manifeste compatible sous-chemins GitHub Pages (start_url: "./") et un
-     * Service Worker léger en Blob pour la reconnaissance native par les navigateurs
-     * (icône d'installation dans la barre d'adresse, écran d'accueil, GitHub Pages).
+     * Service Worker léger en Blob pour la reconnaissance native par les navigateurs.
      * =========================================================================
      */
     function generateAppIconDataURL(size) {
@@ -824,16 +823,16 @@
     });
 
     /**
-     * Sérialise le document HTML vivant complet et déclenche le téléchargement
-     * de `clarte.html` lorsqu'il est invoqué via les helpers cachés.
+     * Sérialise une copie autonome propre du document HTML en conservant
+     * l'état actuel des champs et du thème sans inclure d'éléments transitoires.
      */
     function buildSerializedStandaloneHTML() {
       const docClone = document.documentElement.cloneNode(true);
 
-      // Nettoyer les ondulations transitoires
+      // Nettoyer les ondulations tactiles temporaires
       docClone.querySelectorAll('.water-ripple').forEach((el) => el.remove());
 
-      // Synchroniser les valeurs courantes des champs de formulaire
+      // Synchroniser les valeurs courantes des champs de saisie
       const titleInput = docClone.querySelector('#note-title-input');
       const liveTitleInput = document.getElementById('note-title-input');
       if (titleInput && liveTitleInput) {
@@ -855,6 +854,9 @@
       return '<!DOCTYPE html>\n' + docClone.outerHTML;
     }
 
+    /**
+     * Déclenche silencieusement le téléchargement d'une copie autonome du fichier HTML.
+     */
     function triggerStandaloneAppDownload(filename = 'clarte.html', options = {}) {
       const safeName = typeof filename === 'string' && filename.trim() ? filename.trim() : 'clarte.html';
       const silent = Boolean(options && options.silent);
@@ -937,10 +939,12 @@
       }
     }
 
+    // Exposition des helpers cachés sans aucun bouton visible dans l'interface
     window.__clarteDownload = triggerStandaloneAppDownload;
     window.ClarteApp = {
       name: 'Clarté',
       downloadApp: triggerStandaloneAppDownload,
+      triggerDownload: triggerStandaloneAppDownload,
       serializeHTML: buildSerializedStandaloneHTML,
       getInstallPromptEvent: getInstallPromptEvent,
       promptInstall: triggerNativeInstallPrompt
@@ -1488,6 +1492,11 @@
       document.addEventListener('pointerdown', triggerWaterRipple, { passive: true });
 
       document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+          e.preventDefault();
+          triggerStandaloneAppDownload('clarte.html');
+          return;
+        }
         if (e.key === 'Escape' && state.isFullscreen) {
           toggleFullscreen(false);
         }
