@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="fr" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Clarté</title>
+  <meta name="description" content="Espace minimaliste de notes et tâches essentielles." />
+  <meta name="theme-color" content="#18181B" />
+  <meta name="application-name" content="Clarté" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Clarté" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- Favicon SVG instantané pour navigateur -->
+  <link id="dynamic-favicon-svg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='124' fill='%2318181B'/%3E%3Ccircle cx='256' cy='256' r='132' fill='none' stroke='%23FFFFFF' stroke-width='40'/%3E%3Ccircle cx='352' cy='160' r='34' fill='%2338BDF8'/%3E%3C/svg%3E" />
+  <link id="dynamic-favicon-png" rel="icon" type="image/png" sizes="192x192" href="" />
+  <link id="shortcut-icon" rel="shortcut icon" href="" />
+
+  <!-- Icônes Apple Touch pour ajout à l'écran d'accueil iOS / iPadOS -->
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="apple-touch-icon-precomposed" rel="apple-touch-icon-precomposed" sizes="180x180" href="" />
+
+  <!-- Manifeste PWA dynamique (compatible GitHub Pages & installation native) -->
+  <link id="pwa-manifest" rel="manifest" href="" />
+
+  <!-- Polices Google Fonts (4 styles d'écriture disponibles dans les Paramètres) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Nunito:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['var(--app-font)', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       1. VARIABLES GLOBALES, TYPOGRAPHIES & COURBES ÉLASTIQUES iOS LIQUID GLASS
+       ========================================================================= */
+    :root {
+      --app-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --spring-liquid: cubic-bezier(0.22, 1.35, 0.36, 1);
+      --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --fluid-ease: cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    body {
+      font-family: var(--app-font);
+    }
+
+    /* Surfaces principales en verre dépoli (Liquid Glass) */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 10px 36px rgba(15, 23, 42, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.56s var(--spring-liquid),
+                  opacity 0.42s var(--fluid-ease),
+                  background-color 0.35s var(--fluid-ease),
+                  border-color 0.35s var(--fluid-ease),
+                  box-shadow 0.45s var(--fluid-ease);
+    }
+
+    .dark .glass-panel {
+      background: rgba(21, 24, 34, 0.64);
+      backdrop-filter: blur(24px) saturate(175%);
+      -webkit-backdrop-filter: blur(24px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Cartes interactives en verre dépoli */
+    .glass-card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 4px 22px rgba(15, 23, 42, 0.035), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.52s var(--spring-liquid),
+                  background-color 0.32s var(--fluid-ease),
+                  border-color 0.32s var(--fluid-ease),
+                  box-shadow 0.42s var(--fluid-ease),
+                  opacity 0.32s ease;
+      will-change: transform;
+    }
+
+    .glass-card:hover {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      transform: translateY(-2px) scale(1.008);
+    }
+
+    .glass-card:active {
+      transform: translateY(0) scale(0.985);
+      transition: transform 0.16s var(--fluid-ease);
+    }
+
+    .dark .glass-card {
+      background: rgba(25, 29, 41, 0.62);
+      backdrop-filter: blur(22px) saturate(170%);
+      -webkit-backdrop-filter: blur(22px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 6px 26px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    .dark .glass-card:hover {
+      background: rgba(32, 37, 52, 0.78);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transform: translateY(-2px) scale(1.008);
+    }
+
+    .dark .glass-card:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    /* Boutons fluides avec rebond élastique iOS */
+    .btn-fluid {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.48s var(--spring-bounce),
+                  background-color 0.28s var(--fluid-ease),
+                  color 0.28s var(--fluid-ease),
+                  border-color 0.28s var(--fluid-ease),
+                  box-shadow 0.38s var(--fluid-ease),
+                  opacity 0.25s ease;
+      will-change: transform;
+    }
+    .btn-fluid:hover {
+      transform: translateY(-1.5px) scale(1.022);
+    }
+    .btn-fluid:active {
+      transform: scale(0.93);
+      transition: transform 0.14s var(--fluid-ease);
+    }
+
+    /* Pilule liquide glissante (Navigation & Filtres) */
+    .liquid-pill {
+      transition: transform 0.56s var(--spring-liquid),
+                  width 0.56s var(--spring-liquid),
+                  height 0.56s var(--spring-liquid),
+                  opacity 0.3s var(--fluid-ease),
+                  background-color 0.35s var(--fluid-ease);
+      will-change: transform, width;
+    }
+
+    /* Ondulation tactile goutte d'eau au clic/toucher */
+    .water-ripple {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.58) 0%, rgba(56, 189, 248, 0.22) 55%, transparent 75%);
+      animation: waterRippleAnim 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .dark .water-ripple {
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.26) 0%, rgba(56, 189, 248, 0.24) 55%, transparent 75%);
+    }
+    @keyframes waterRippleAnim {
+      0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0.92;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(2.8);
+        opacity: 0;
+      }
+    }
+
+    /* Orbes lumineux d'arrière-plan animés très lentement */
+    @keyframes floatOrbSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(24px, -20px, 0) scale(1.06); }
+    }
+    @keyframes floatOrbReverse {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-26px, 22px, 0) scale(1.05); }
+    }
+    .orb-animate-1 { animation: floatOrbSlow 18s ease-in-out infinite; }
+    .orb-animate-2 { animation: floatOrbReverse 22s ease-in-out infinite; }
+
+    /* =========================================================================
+       2. MODE PLEIN ÉCRAN / FOCUS FLUIDE (Rétractation douce de la navigation)
+       ========================================================================= */
+    #desktop-sidebar {
+      transition: transform 0.56s var(--spring-liquid), opacity 0.38s var(--fluid-ease);
+      will-change: transform, opacity;
+    }
+    body.fullscreen-mode #desktop-sidebar {
+      transform: translateX(-115%) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #mobile-bottom-nav {
+      transition: transform 0.56s var(--spring-liquid), opacity 0.38s var(--fluid-ease);
+      will-change: transform, opacity;
+    }
+    body.fullscreen-mode #mobile-bottom-nav {
+      transform: translateY(130%) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #main-shell {
+      transition: padding 0.56s var(--spring-liquid);
+    }
+    @media (min-width: 768px) {
+      body.fullscreen-mode #main-shell {
+        padding-left: 0 !important;
+        padding-bottom: 2.5rem !important;
+      }
+    }
+    @media (max-width: 767px) {
+      body.fullscreen-mode #main-shell {
+        padding-bottom: 2rem !important;
+      }
+    }
+
+    #workspace-container {
+      max-width: 66rem;
+      transition: max-width 0.58s var(--spring-liquid), padding 0.56s var(--spring-liquid);
+    }
+    body.fullscreen-mode #workspace-container {
+      max-width: 82rem;
+    }
+
+    /* Animation organique d'apparition façon goutte d'eau */
+    .fade-in {
+      animation: liquidDropIn 0.52s var(--spring-liquid) forwards;
+    }
+    @keyframes liquidDropIn {
+      0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.972);
+        filter: blur(4px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    /* Pop élastique pour les cases à cocher et nouveaux éléments */
+    .spring-pop {
+      animation: springPop 0.48s var(--spring-bounce) forwards;
+    }
+    @keyframes springPop {
+      0% { transform: scale(0.7); opacity: 0.4; }
+      65% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Animation fluide de suppression d'un élément */
+    .liquid-exit {
+      opacity: 0 !important;
+      transform: scale(0.92) translateY(6px) !important;
+      filter: blur(3px);
+      transition: all 0.26s var(--fluid-ease) !important;
+      pointer-events: none;
+    }
+
+    /* Barre de défilement minimaliste */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.32);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.5);
+    }
+  </style>
+</head>
+<body class="bg-[#F2F5F9] text-zinc-900 dark:bg-[#0B0D12] dark:text-zinc-100 min-h-screen flex flex-col md:flex-row transition-colors duration-300 selection:bg-sky-500/20 selection:text-sky-700 dark:selection:text-sky-300 relative overflow-x-hidden">
+
+  <!-- =====================================================================
+       ARRIÈRE-PLAN TEXTURÉ AVEC ORBES LUMINEUX DOUX
+       ===================================================================== -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none" aria-hidden="true">
+    <div class="orb-animate-1 absolute -top-28 -left-24 w-[28rem] h-[28rem] rounded-full bg-sky-300/35 dark:bg-sky-500/14 blur-[110px]"></div>
+    <div class="orb-animate-2 absolute top-1/3 -right-24 w-[32rem] h-[32rem] rounded-full bg-indigo-200/40 dark:bg-indigo-500/14 blur-[120px]"></div>
+    <div class="orb-animate-1 absolute -bottom-32 left-1/4 w-[30rem] h-[30rem] rounded-full bg-teal-200/30 dark:bg-cyan-500/10 blur-[120px]"></div>
+  </div>
+
+  <!-- =====================================================================
+       BARRE LATÉRALE GLASSMORPHISM (PC & Tablette paysage)
+       ===================================================================== -->
+  <aside id="desktop-sidebar" class="hidden md:flex md:w-72 lg:w-76 md:flex-col md:fixed md:inset-y-4 md:left-4 rounded-3xl glass-panel z-30">
+    <!-- En-tête avec Logo minimaliste Clarté -->
+    <div class="px-6 pt-7 pb-6 flex items-center gap-3.5">
+      <div class="w-10 h-10 rounded-2xl shadow-sm flex items-center justify-center bg-gradient-to-br from-zinc-900 to-zinc-700 dark:from-zinc-800 dark:to-zinc-950 border border-white/20 shrink-0 transition-transform duration-500 hover:scale-105" style="transition-timing-function: var(--spring-bounce);">
+        <svg class="w-6 h-6" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="256" cy="256" r="132" stroke="#FFFFFF" stroke-width="42" />
+          <circle cx="352" cy="160" r="34" fill="#38BDF8" />
+        </svg>
+      </div>
+      <span class="font-bold text-lg tracking-tight leading-none">Clarté</span>
+    </div>
+
+    <!-- Navigation principale avec pilule liquide glissante -->
+    <nav class="px-4 pb-5 flex-1 flex flex-col" aria-label="Navigation principale">
+      <div class="relative flex-1 flex flex-col" id="desktop-nav-container">
+        <!-- Pilule liquide animée -->
+        <div id="desktop-nav-pill" class="liquid-pill absolute left-0 right-0 h-[50px] rounded-2xl bg-zinc-900/90 dark:bg-white/95 shadow-sm pointer-events-none" style="transform: translateY(0px);"></div>
+
+        <!-- Onglets principaux : Notes & Tâches -->
+        <div class="space-y-2">
+          <button type="button" data-nav="notes" class="nav-btn btn-fluid relative z-10 w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-medium text-white dark:text-zinc-900">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5 opacity-85" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+              Notes
+            </span>
+            <span id="badge-notes-desktop" class="text-xs px-2.5 py-0.5 rounded-full bg-white/20 dark:bg-zinc-900/15 font-semibold transition-colors">0</span>
+          </button>
+
+          <button type="button" data-nav="tasks" class="nav-btn btn-fluid relative z-10 w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5 opacity-85" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+              Tâches
+            </span>
+            <span id="badge-tasks-desktop" class="text-xs px-2.5 py-0.5 rounded-full bg-white/70 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 font-semibold transition-colors">0</span>
+          </button>
+        </div>
+
+        <!-- Bouton Paramètres tout en bas (séparé par un espace flexible mt-auto) -->
+        <div class="mt-auto pt-4 border-t border-zinc-200/50 dark:border-white/10">
+          <button type="button" data-nav="settings" class="nav-btn btn-fluid relative z-10 w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5 opacity-85" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
+              Paramètres
+            </span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- =====================================================================
+       ZONE PRINCIPALE DE CONTENU (Avec barre d'en-tête universelle)
+       ===================================================================== -->
+  <main id="main-shell" class="flex-1 md:pl-80 lg:pl-84 pb-28 md:pb-12">
+    <div id="workspace-container" class="mx-auto px-4 sm:px-8 pt-5 sm:pt-9">
+
+      <!-- =================================================================
+           BARRE D'EN-TÊTE EN HAUT (Titre à gauche | Plein écran + Soleil à droite)
+           ================================================================= -->
+      <header class="flex items-center justify-between gap-4 mb-7 sm:mb-9">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <!-- Logo affiché sur mobile ou lorsque le mode plein écran masque la barre latérale -->
+          <div id="header-logo" class="md:hidden w-10 h-10 rounded-2xl shadow-sm flex items-center justify-center bg-gradient-to-br from-zinc-900 to-zinc-700 dark:from-zinc-800 dark:to-zinc-950 border border-white/15 shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="256" cy="256" r="132" stroke="#FFFFFF" stroke-width="44" />
+              <circle cx="352" cy="160" r="36" fill="#38BDF8" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p id="current-date" class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400 mb-0.5 truncate"></p>
+            <h1 id="view-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white truncate">Notes</h1>
+          </div>
+        </div>
+
+        <!-- Boutons ronds en verre dépoli côte à côte en haut à droite -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <!-- a) Bouton Plein écran / Focus juste à gauche du bouton Soleil/Lune -->
+          <button
+            id="fullscreen-toggle-btn"
+            type="button"
+            aria-label="Basculer le mode plein écran"
+            aria-pressed="false"
+            title="Mode plein écran (Échap pour quitter)"
+            class="btn-fluid w-11 h-11 rounded-full glass-panel flex items-center justify-center text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white"
+          >
+            <!-- Icône Étendre (Plein écran) -->
+            <svg id="icon-expand" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+            </svg>
+            <!-- Icône Réduire (Quitter le plein écran) -->
+            <svg id="icon-compress" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9 3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5 5.25 5.25" />
+            </svg>
+          </button>
+
+          <!-- b) Bouton Soleil / Lune à droite -->
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            aria-label="Changer le thème clair ou sombre"
+            title="Changer le thème"
+            class="btn-fluid w-11 h-11 rounded-full glass-panel flex items-center justify-center text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white"
+          >
+            <!-- Soleil (visible en mode sombre) -->
+            <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+            </svg>
+            <!-- Lune (visible en mode clair) -->
+            <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- =================================================================
+           VUE 1 : NOTES (Liste épurée à gauche + Éditeur fluide à droite)
+           ================================================================= -->
+      <section id="view-notes" class="fade-in">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+
+          <!-- Colonne gauche : Création + Liste des notes -->
+          <div class="lg:col-span-5 space-y-3.5">
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
+                <input
+                  id="search-notes-input"
+                  type="search"
+                  placeholder="Rechercher une note..."
+                  class="glass-panel w-full pl-10 pr-3.5 py-3 rounded-2xl text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-sky-500/25"
+                />
+              </div>
+              <button
+                id="new-note-btn"
+                type="button"
+                title="Nouvelle note"
+                class="btn-fluid px-4 py-3 rounded-2xl bg-zinc-900/90 hover:bg-zinc-900 dark:bg-white/95 dark:hover:bg-white text-white dark:text-zinc-900 text-sm font-semibold shadow-sm flex items-center gap-1.5 shrink-0"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                <span>Nouvelle</span>
+              </button>
+            </div>
+
+            <!-- Liste des notes -->
+            <div id="notes-list" class="space-y-2.5 max-h-[64vh] overflow-y-auto pr-0.5"></div>
+          </div>
+
+          <!-- Colonne droite : Éditeur fluide avec sauvegarde automatique -->
+          <div class="lg:col-span-7">
+            <div id="note-editor-card" class="glass-panel rounded-3xl p-5 sm:p-7 min-h-[24rem] sm:min-h-[30rem] flex flex-col justify-between focus-within:ring-2 focus-within:ring-sky-500/20">
+              <div class="flex-1 flex flex-col">
+                <div class="flex items-center justify-between gap-3 mb-3">
+                  <span id="editor-updated-at" class="text-xs font-medium text-zinc-400 dark:text-zinc-500"></span>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      id="copy-active-note-btn"
+                      type="button"
+                      title="Copier le contenu"
+                      class="btn-fluid p-2 rounded-xl text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/10"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" /></svg>
+                    </button>
+                    <button
+                      id="delete-active-note-btn"
+                      type="button"
+                      title="Supprimer cette note"
+                      class="btn-fluid p-2 rounded-xl text-zinc-500 hover:text-red-600 dark:text-zinc-400 dark:hover:text-red-400 hover:bg-red-500/10"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <input
+                  id="note-title-input"
+                  type="text"
+                  placeholder="Titre de la note..."
+                  class="w-full bg-transparent text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none mb-3"
+                />
+
+                <textarea
+                  id="note-body-input"
+                  placeholder="Commencez à écrire librement..."
+                  class="w-full flex-1 bg-transparent text-base sm:text-[17px] leading-relaxed text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none resize-none min-h-[15rem] sm:min-h-[20rem]"
+                ></textarea>
+              </div>
+
+              <div class="pt-4 mt-4 border-t border-zinc-200/50 dark:border-white/10 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+                <span id="note-stats">0 mot · 0 caractère</span>
+                <span id="note-save-indicator" class="text-sky-600 dark:text-sky-400 font-medium opacity-0 transition-opacity duration-300">Enregistré</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VUE 2 : TÂCHES ESSENTIELLES (Ultra-lisible, large en plein écran)
+           ================================================================= -->
+      <section id="view-tasks" class="hidden fade-in space-y-6 max-w-4xl mx-auto">
+        <!-- Ajout rapide -->
+        <form id="task-form" class="flex gap-2.5">
+          <input
+            id="task-input"
+            type="text"
+            placeholder="Ajouter une nouvelle tâche..."
+            class="glass-panel flex-1 px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl text-sm sm:text-base text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-sky-500/25"
+          />
+          <button
+            type="submit"
+            aria-label="Ajouter la tâche"
+            class="btn-fluid px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-zinc-900/90 hover:bg-zinc-900 dark:bg-white/95 dark:hover:bg-white text-white dark:text-zinc-900 text-sm sm:text-base font-semibold shadow-sm flex items-center gap-1.5 shrink-0"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+            <span class="hidden sm:inline">Ajouter</span>
+          </button>
+        </form>
+
+        <!-- Barre de filtres liquides -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="task-filter-container" class="relative inline-flex p-1 rounded-2xl glass-panel">
+            <div id="task-filter-pill" class="liquid-pill absolute top-1 bottom-1 left-1 rounded-xl bg-zinc-900/90 dark:bg-white/95 shadow-xs pointer-events-none"></div>
+
+            <button type="button" data-task-filter="all" class="task-filter-btn btn-fluid relative z-10 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-white dark:text-zinc-900">
+              Toutes
+            </button>
+            <button type="button" data-task-filter="active" class="task-filter-btn btn-fluid relative z-10 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-400">
+              À faire
+            </button>
+            <button type="button" data-task-filter="completed" class="task-filter-btn btn-fluid relative z-10 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-400">
+              Terminées
+            </button>
+          </div>
+
+          <button id="clear-completed-btn" type="button" class="btn-fluid text-xs sm:text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white py-2 px-3.5 rounded-xl hover:bg-white/60 dark:hover:bg-white/10">
+            Effacer terminées
+          </button>
+        </div>
+
+        <!-- Liste des tâches -->
+        <div class="glass-panel rounded-3xl divide-y divide-zinc-200/50 dark:divide-white/10 overflow-hidden">
+          <div id="tasks-list"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VUE 3 : PARAMÈTRES (Style d'écriture & Typographies)
+           ================================================================= -->
+      <section id="view-settings" class="hidden fade-in space-y-6 max-w-4xl mx-auto">
+        <div class="glass-panel rounded-3xl p-5 sm:p-8 space-y-6">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white">Style d’écriture</h2>
+            <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">Choisissez la forme des lettres pour toute l’application.</p>
+          </div>
+
+          <!-- Grille des 4 polices avec aperçu réel -->
+          <div id="font-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- 1. Arrondi & Doux -->
+            <button
+              type="button"
+              data-font-id="rounded"
+              style="font-family: 'Nunito', sans-serif;"
+              class="font-option-card glass-card text-left rounded-2xl p-5 flex flex-col justify-between gap-4 border-2 border-transparent"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Arrondi &amp; Doux</span>
+                  <h3 class="text-lg font-extrabold text-zinc-900 dark:text-white mt-0.5">Nunito</h3>
+                </div>
+                <span class="font-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all">
+                  <svg class="w-3.5 h-3.5 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                </span>
+              </div>
+              <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                Des courbes douces et chaleureuses pour une lecture apaisée au quotidien.
+              </p>
+            </button>
+
+            <!-- 2. Moderne & Épuré -->
+            <button
+              type="button"
+              data-font-id="modern"
+              style="font-family: 'Plus Jakarta Sans', sans-serif;"
+              class="font-option-card glass-card text-left rounded-2xl p-5 flex flex-col justify-between gap-4 border-2 border-transparent"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Moderne &amp; Épuré</span>
+                  <h3 class="text-lg font-bold text-zinc-900 dark:text-white mt-0.5">Plus Jakarta Sans</h3>
+                </div>
+                <span class="font-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all">
+                  <svg class="w-3.5 h-3.5 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                </span>
+              </div>
+              <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                Un équilibre géométrique limpide, conçu pour une clarté immédiate.
+              </p>
+            </button>
+
+            <!-- 3. Éditorial & Classique -->
+            <button
+              type="button"
+              data-font-id="editorial"
+              style="font-family: 'Newsreader', serif;"
+              class="font-option-card glass-card text-left rounded-2xl p-5 flex flex-col justify-between gap-4 border-2 border-transparent"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Éditorial &amp; Classique</span>
+                  <h3 class="text-xl font-semibold text-zinc-900 dark:text-white mt-0.5">Newsreader</h3>
+                </div>
+                <span class="font-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all">
+                  <svg class="w-3.5 h-3.5 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                </span>
+              </div>
+              <p class="text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                L’élégance littéraire d’un carnet d’écriture aux empattements délicats.
+              </p>
+            </button>
+
+            <!-- 4. Technique & Précis -->
+            <button
+              type="button"
+              data-font-id="technical"
+              style="font-family: 'JetBrains Mono', monospace;"
+              class="font-option-card glass-card text-left rounded-2xl p-5 flex flex-col justify-between gap-4 border-2 border-transparent"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Technique &amp; Précis</span>
+                  <h3 class="text-base font-bold text-zinc-900 dark:text-white mt-0.5">JetBrains Mono</h3>
+                </div>
+                <span class="font-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all">
+                  <svg class="w-3.5 h-3.5 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                Des caractères alignés au millimètre pour structurer vos idées avec rigueur.
+              </p>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       BARRE DE NAVIGATION INFÉRIEURE FLOTTANTE (Mobile & Tablette portrait - 3 onglets)
+       ===================================================================== -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-3 inset-x-3 z-30 glass-panel rounded-2xl p-1.5" aria-label="Navigation mobile">
+    <div class="relative flex items-center" id="mobile-nav-container">
+      <!-- Pilule liquide mobile glissante sur 3 onglets -->
+      <div id="mobile-nav-pill" class="liquid-pill absolute top-0 bottom-0 left-0 w-1/3 rounded-xl bg-zinc-900/90 dark:bg-white/95 shadow-xs pointer-events-none" style="transform: translateX(0%);"></div>
+
+      <button type="button" data-nav="notes" class="nav-btn-mobile btn-fluid relative z-10 flex-1 py-2 px-2 rounded-xl flex flex-col items-center gap-1 text-white dark:text-zinc-900 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+        <span class="text-[11px]">Notes</span>
+      </button>
+
+      <button type="button" data-nav="tasks" class="nav-btn-mobile btn-fluid relative z-10 flex-1 py-2 px-2 rounded-xl flex flex-col items-center gap-1 text-zinc-600 dark:text-zinc-400 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+        <span class="text-[11px]">Tâches</span>
+      </button>
+
+      <button type="button" data-nav="settings" class="nav-btn-mobile btn-fluid relative z-10 flex-1 py-2 px-2 rounded-xl flex flex-col items-center gap-1 text-zinc-600 dark:text-zinc-400 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
+        <span class="text-[11px]">Paramètres</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =====================================================================
+       NOTIFICATION TOAST DISCRÈTE
+       ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-80 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. CONFIGURATION INVISIBLE PWA, LOGO GITHUB PAGES & ÉCRAN D'ACCUEIL
+     * Génère silencieusement les icônes haute définition (180x180, 192x192, 512x512),
+     * le manifeste compatible sous-chemins GitHub Pages (start_url: "./") et un
+     * Service Worker léger en Blob pour l'ajout natif à l'écran d'accueil.
+     * =========================================================================
+     */
+    function generateAppIconDataURL(size) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        const radius = Math.round(size * 0.24);
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#18181B');
+        grad.addColorStop(1, '#3F3F46');
+
+        ctx.beginPath();
+        ctx.moveTo(radius, 0);
+        ctx.lineTo(size - radius, 0);
+        ctx.quadraticCurveTo(size, 0, size, radius);
+        ctx.lineTo(size, size - radius);
+        ctx.quadraticCurveTo(size, size, size - radius, size);
+        ctx.lineTo(radius, size);
+        ctx.quadraticCurveTo(0, size, 0, size - radius);
+        ctx.lineTo(0, radius);
+        ctx.quadraticCurveTo(0, 0, radius, 0);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Anneau central blanc minimaliste
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size * 0.25, 0, Math.PI * 2);
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = Math.max(4, size * 0.075);
+        ctx.stroke();
+
+        // Point d'accent bleu ciel
+        ctx.beginPath();
+        ctx.arc(size * 0.68, size * 0.32, size * 0.065, 0, Math.PI * 2);
+        ctx.fillStyle = '#38BDF8';
+        ctx.fill();
+
+        return canvas.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function initSilentPWA() {
+      try {
+        const icon180 = generateAppIconDataURL(180);
+        const icon192 = generateAppIconDataURL(192);
+        const icon512 = generateAppIconDataURL(512);
+
+        if (icon192) {
+          document.getElementById('dynamic-favicon-png')?.setAttribute('href', icon192);
+          document.getElementById('shortcut-icon')?.setAttribute('href', icon192);
+        }
+
+        if (icon180) {
+          document.getElementById('apple-touch-icon')?.setAttribute('href', icon180);
+          document.getElementById('apple-touch-icon-precomposed')?.setAttribute('href', icon180);
+        }
+
+        const manifest = {
+          name: 'Clarté',
+          short_name: 'Clarté',
+          description: 'Clarté',
+          start_url: './',
+          scope: './',
+          display: 'standalone',
+          background_color: '#F2F5F9',
+          theme_color: '#18181B',
+          orientation: 'any',
+          icons: [
+            {
+              src: icon192,
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any maskable'
+            },
+            {
+              src: icon512,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        document.getElementById('pwa-manifest')?.setAttribute('href', manifestURL);
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          const swCode = `
+            self.addEventListener('install', (e) => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', (e) => {
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (err) {
+        // Échec silencieux
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', () => {});
+
+    /**
+     * =========================================================================
+     * 2. GESTION DE L'ÉTAT LOCAL (Notes, Tâches, Typographie, Thème & Plein écran)
+     * =========================================================================
+     */
+    const STORAGE_KEYS = {
+      NOTES: 'clarte_pwa_notes_v2',
+      TASKS: 'clarte_pwa_tasks_v2',
+      THEME: 'clarte_pwa_theme_v2',
+      FONT: 'clarte_pwa_font_v2'
+    };
+
+    const FONT_STYLES = {
+      rounded: {
+        label: 'Arrondi & Doux',
+        family: "'Nunito', -apple-system, BlinkMacSystemFont, sans-serif"
+      },
+      modern: {
+        label: 'Moderne & Épuré',
+        family: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+      },
+      editorial: {
+        label: 'Éditorial & Classique',
+        family: "'Newsreader', Georgia, serif"
+      },
+      technical: {
+        label: 'Technique & Précis',
+        family: "'JetBrains Mono', ui-monospace, monospace"
+      }
+    };
+
+    const state = {
+      notes: [],
+      tasks: [],
+      activeNoteId: null,
+      currentView: 'notes',
+      searchQuery: '',
+      taskFilter: 'all',
+      fontId: 'modern',
+      isFullscreen: false
+    };
+
+    function initTheme() {
+      try {
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    function applyFontStyle(fontId, persist = true) {
+      const chosen = FONT_STYLES[fontId] ? fontId : 'modern';
+      state.fontId = chosen;
+      document.documentElement.style.setProperty('--app-font', FONT_STYLES[chosen].family);
+
+      if (persist) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.FONT, chosen);
+        } catch (e) {}
+      }
+
+      // Mise à jour visuelle des cartes de choix de typographie dans Paramètres
+      document.querySelectorAll('.font-option-card').forEach((card) => {
+        const isSelected = card.dataset.fontId === chosen;
+        const badge = card.querySelector('.font-check-badge');
+        const checkIcon = badge?.querySelector('svg');
+
+        if (isSelected) {
+          card.classList.add('border-sky-500/80', 'dark:border-sky-400/80', 'ring-2', 'ring-sky-500/20');
+          card.classList.remove('border-transparent');
+          if (badge) {
+            badge.className = 'font-check-badge spring-pop w-6 h-6 rounded-full flex items-center justify-center bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 border border-transparent transition-all';
+          }
+          if (checkIcon) checkIcon.classList.remove('opacity-0');
+        } else {
+          card.classList.remove('border-sky-500/80', 'dark:border-sky-400/80', 'ring-2', 'ring-sky-500/20');
+          card.classList.add('border-transparent');
+          if (badge) {
+            badge.className = 'font-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all';
+          }
+          if (checkIcon) checkIcon.classList.add('opacity-0');
+        }
+      });
+    }
+
+    function toggleFullscreen(forceValue = null) {
+      const nextState = typeof forceValue === 'boolean' ? forceValue : !state.isFullscreen;
+      state.isFullscreen = nextState;
+
+      document.body.classList.toggle('fullscreen-mode', nextState);
+
+      const btn = document.getElementById('fullscreen-toggle-btn');
+      const iconExpand = document.getElementById('icon-expand');
+      const iconCompress = document.getElementById('icon-compress');
+      const headerLogo = document.getElementById('header-logo');
+
+      if (btn) btn.setAttribute('aria-pressed', String(nextState));
+
+      if (nextState) {
+        iconExpand?.classList.add('hidden');
+        iconCompress?.classList.remove('hidden');
+        headerLogo?.classList.remove('md:hidden');
+      } else {
+        iconExpand?.classList.remove('hidden');
+        iconCompress?.classList.add('hidden');
+        headerLogo?.classList.add('md:hidden');
+      }
+
+      // Réaligner la pilule des filtres si on est sur les tâches
+      if (state.currentView === 'tasks') {
+        requestAnimationFrame(() => updateTaskFilterPill(state.taskFilter));
+      }
+    }
+
+    function loadState() {
+      try {
+        const savedFont = localStorage.getItem(STORAGE_KEYS.FONT);
+        if (savedFont && FONT_STYLES[savedFont]) {
+          state.fontId = savedFont;
+        }
+
+        const rawNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
+        const rawTasks = localStorage.getItem(STORAGE_KEYS.TASKS);
+
+        if (rawNotes) {
+          state.notes = JSON.parse(rawNotes);
+        } else {
+          state.notes = [
+            {
+              id: 'welcome-note',
+              title: 'Bienvenue dans Clarté',
+              body: 'Un espace minimaliste, fluide et apaisé pour vos idées et vos tâches.\n\nAstuce : cliquez sur l’icône plein écran en haut à droite pour vous concentrer sans distraction, ou ouvrez les Paramètres en bas à gauche pour adopter une écriture arrondie.',
+              updatedAt: 'Aujourd’hui'
+            }
+          ];
+          saveNotes();
+        }
+
+        if (state.notes.length > 0) {
+          state.activeNoteId = state.notes[0].id;
+        }
+
+        if (rawTasks) {
+          state.tasks = JSON.parse(rawTasks);
+        } else {
+          state.tasks = [
+            { id: 'task-1', text: 'Prendre un moment pour clarifier mes priorités', done: false }
+          ];
+          saveTasks();
+        }
+      } catch (e) {
+        state.notes = [];
+        state.tasks = [];
+      }
+    }
+
+    function saveNotes() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(state.notes));
+      } catch (e) {}
+      updateBadges();
+    }
+
+    function saveTasks() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(state.tasks));
+      } catch (e) {}
+      updateBadges();
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto glass-panel text-zinc-900 dark:text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-2xl shadow-lg flex items-center justify-between gap-3 fade-in';
+      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px) scale(0.95)';
+        toast.style.transition = 'opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1.35, 0.36, 1)';
+        setTimeout(() => toast.remove(), 360);
+      }, 2200);
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Ondulation tactile liquide (goutte d'eau) sur les boutons et cartes
+    function triggerWaterRipple(e) {
+      const target = e.target.closest('.btn-fluid, .glass-card');
+      if (!target) return;
+
+      const rect = target.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+      const ripple = document.createElement('span');
+      ripple.className = 'water-ripple';
+      ripple.style.width = `${size}px`;
+      ripple.style.height = `${size}px`;
+      ripple.style.left = `${clientX - rect.left}px`;
+      ripple.style.top = `${clientY - rect.top}px`;
+
+      target.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+    }
+
+    /**
+     * =========================================================================
+     * 3. RENDU DE L'INTERFACE & NAVIGATION LIQUIDE
+     * =========================================================================
+     */
+    function switchView(viewName) {
+      state.currentView = viewName;
+      const views = ['notes', 'tasks', 'settings'];
+      const titles = {
+        notes: 'Notes',
+        tasks: 'Tâches',
+        settings: 'Paramètres'
+      };
+
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        if (!el) return;
+        if (v === viewName) {
+          el.classList.remove('hidden');
+          el.classList.remove('fade-in');
+          void el.offsetWidth;
+          el.classList.add('fade-in');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      const titleEl = document.getElementById('view-title');
+      if (titleEl) {
+        titleEl.textContent = titles[viewName] || 'Clarté';
+        titleEl.classList.remove('fade-in');
+        void titleEl.offsetWidth;
+        titleEl.classList.add('fade-in');
+      }
+
+      // Glissement de la pilule liquide Desktop (y compris jusqu'à Paramètres tout en bas)
+      const desktopBtns = Array.from(document.querySelectorAll('.nav-btn'));
+      const desktopPill = document.getElementById('desktop-nav-pill');
+      const activeDesktopBtn = desktopBtns.find((b) => b.dataset.nav === viewName);
+
+      if (desktopPill && activeDesktopBtn) {
+        desktopPill.style.height = `${activeDesktopBtn.offsetHeight}px`;
+        desktopPill.style.transform = `translateY(${activeDesktopBtn.offsetTop}px)`;
+      }
+
+      desktopBtns.forEach((btn) => {
+        const active = btn.dataset.nav === viewName;
+        const badge = btn.querySelector('span[id^="badge-"]');
+        if (active) {
+          btn.className = 'nav-btn btn-fluid relative z-10 w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-medium text-white dark:text-zinc-900';
+          if (badge) {
+            badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-white/20 dark:bg-zinc-900/15 font-semibold transition-colors';
+          }
+        } else {
+          btn.className = 'nav-btn btn-fluid relative z-10 w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-medium text-zinc-700 dark:text-zinc-300';
+          if (badge) {
+            badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-white/70 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 font-semibold transition-colors';
+          }
+        }
+      });
+
+      // Glissement de la pilule liquide Mobile (3 onglets : Notes, Tâches, Paramètres)
+      const mobilePill = document.getElementById('mobile-nav-pill');
+      if (mobilePill) {
+        const indexMap = { notes: 0, tasks: 1, settings: 2 };
+        const idx = indexMap[viewName] ?? 0;
+        mobilePill.style.transform = `translateX(${idx * 100}%)`;
+      }
+
+      document.querySelectorAll('.nav-btn-mobile').forEach((btn) => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = active
+          ? 'nav-btn-mobile btn-fluid relative z-10 flex-1 py-2 px-2 rounded-xl flex flex-col items-center gap-1 text-white dark:text-zinc-900 font-medium'
+          : 'nav-btn-mobile btn-fluid relative z-10 flex-1 py-2 px-2 rounded-xl flex flex-col items-center gap-1 text-zinc-600 dark:text-zinc-400 font-medium';
+      });
+
+      if (viewName === 'tasks') {
+        requestAnimationFrame(() => updateTaskFilterPill(state.taskFilter));
+      }
+    }
+
+    function updateTaskFilterPill(filterKey) {
+      state.taskFilter = filterKey;
+      const filterBtns = Array.from(document.querySelectorAll('.task-filter-btn'));
+      const pill = document.getElementById('task-filter-pill');
+      const activeBtn = filterBtns.find((b) => b.dataset.taskFilter === filterKey);
+
+      if (pill && activeBtn && activeBtn.offsetWidth > 0) {
+        pill.style.width = `${activeBtn.offsetWidth}px`;
+        pill.style.transform = `translateX(${activeBtn.offsetLeft - 4}px)`;
+      }
+
+      filterBtns.forEach((btn) => {
+        const isActive = btn.dataset.taskFilter === filterKey;
+        btn.className = isActive
+          ? 'task-filter-btn btn-fluid relative z-10 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-white dark:text-zinc-900'
+          : 'task-filter-btn btn-fluid relative z-10 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-400';
+      });
+    }
+
+    function updateBadges() {
+      const notesBadge = document.getElementById('badge-notes-desktop');
+      const tasksBadge = document.getElementById('badge-tasks-desktop');
+      if (notesBadge) notesBadge.textContent = state.notes.length;
+      if (tasksBadge) tasksBadge.textContent = state.tasks.filter((t) => !t.done).length;
+    }
+
+    function formatNowLabel() {
+      return new Date().toLocaleDateString('fr-FR', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function updateEditorStats(title, body) {
+      const statsEl = document.getElementById('note-stats');
+      if (!statsEl) return;
+      const combined = `${title} ${body}`.trim();
+      const words = combined ? combined.split(/\s+/).length : 0;
+      const chars = body.length;
+      statsEl.textContent = `${words} mot${words > 1 ? 's' : ''} · ${chars} caractère${chars > 1 ? 's' : ''}`;
+    }
+
+    function loadNoteIntoEditor(noteId) {
+      const titleInput = document.getElementById('note-title-input');
+      const bodyInput = document.getElementById('note-body-input');
+      const updatedEl = document.getElementById('editor-updated-at');
+
+      const note = state.notes.find((n) => n.id === noteId);
+      if (!note) {
+        state.activeNoteId = null;
+        if (titleInput) titleInput.value = '';
+        if (bodyInput) bodyInput.value = '';
+        if (updatedEl) updatedEl.textContent = 'Nouvelle note';
+        updateEditorStats('', '');
+        return;
+      }
+
+      state.activeNoteId = note.id;
+      if (titleInput) titleInput.value = note.title || '';
+      if (bodyInput) bodyInput.value = note.body || '';
+      if (updatedEl) updatedEl.textContent = note.updatedAt || '';
+      updateEditorStats(note.title || '', note.body || '');
+    }
+
+    function renderNotes(animateId = null) {
+      const container = document.getElementById('notes-list');
+      if (!container) return;
+
+      const query = state.searchQuery.trim().toLowerCase();
+      const filtered = state.notes.filter(
+        (note) =>
+          (note.title && note.title.toLowerCase().includes(query)) ||
+          (note.body && note.body.toLowerCase().includes(query))
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="py-10 px-4 text-center rounded-2xl glass-panel fade-in">
+            <p class="text-sm text-zinc-500 dark:text-zinc-400">Aucune note trouvée.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((note) => {
+          const isSelected = note.id === state.activeNoteId;
+          const isNew = animateId && note.id === animateId ? 'fade-in' : '';
+          const displayTitle = note.title?.trim() || 'Note sans titre';
+          const preview = note.body?.trim() || 'Aucun contenu...';
+
+          return `
+            <div
+              id="note-item-${note.id}"
+              onclick="selectNote('${note.id}')"
+              role="button"
+              tabindex="0"
+              class="glass-card cursor-pointer rounded-2xl p-4 transition-all ${isNew} ${
+                isSelected
+                  ? 'ring-2 ring-sky-500/50 dark:ring-sky-400/50 bg-white/90 dark:bg-white/10'
+                  : ''
+              }"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-semibold text-sm sm:text-base text-zinc-900 dark:text-white truncate">${escapeHTML(displayTitle)}</h3>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); deleteNote('${note.id}')"
+                  aria-label="Supprimer la note"
+                  class="btn-fluid p-1.5 -mr-1 -mt-1 rounded-xl text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 shrink-0"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                </button>
+              </div>
+              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 line-clamp-2 mt-1 break-words">${escapeHTML(preview)}</p>
+              <p class="text-[11px] text-zinc-400 dark:text-zinc-500 mt-2.5">${escapeHTML(note.updatedAt || '')}</p>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderTasks(animateNewId = null) {
+      const container = document.getElementById('tasks-list');
+      if (!container) return;
+
+      const filteredTasks = state.tasks.filter((task) => {
+        if (state.taskFilter === 'active') return !task.done;
+        if (state.taskFilter === 'completed') return task.done;
+        return true;
+      });
+
+      if (filteredTasks.length === 0) {
+        const emptyMessages = {
+          all: 'Aucune tâche en cours. Profitez de ce calme.',
+          active: 'Toutes vos tâches sont terminées.',
+          completed: 'Aucune tâche terminée pour le moment.'
+        };
+        container.innerHTML = `
+          <div class="py-14 text-center fade-in">
+            <p class="text-sm sm:text-base text-zinc-500 dark:text-zinc-400">${emptyMessages[state.taskFilter]}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filteredTasks
+        .map((task) => {
+          const isNew = animateNewId && task.id === animateNewId ? 'fade-in' : '';
+          return `
+            <div id="task-row-${task.id}" class="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 sm:py-4.5 hover:bg-white/45 dark:hover:bg-white/5 transition-colors ${isNew}">
+              <button type="button" onclick="toggleTask('${task.id}')" class="flex items-center gap-4 text-left flex-1 min-w-0 group">
+                <span class="w-6 h-6 rounded-full border flex items-center justify-center shrink-0 transition-all duration-300 ${
+                  task.done
+                    ? 'spring-pop bg-zinc-900 border-zinc-900 dark:bg-white dark:border-white text-white dark:text-zinc-900'
+                    : 'border-zinc-400/70 dark:border-zinc-500 bg-white/45 dark:bg-white/5 group-hover:scale-110'
+                }" style="transition-timing-function: var(--spring-bounce);">
+                  ${task.done ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>' : ''}
+                </span>
+                <span class="text-sm sm:text-base truncate transition-all duration-300 ${
+                  task.done ? 'line-through text-zinc-400 dark:text-zinc-500' : 'text-zinc-800 dark:text-zinc-100'
+                }">${escapeHTML(task.text)}</span>
+              </button>
+              <button type="button" onclick="deleteTask('${task.id}')" aria-label="Supprimer la tâche" class="btn-fluid p-2 rounded-xl text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // Actions globales exposées pour le DOM
+    window.selectNote = function (id) {
+      state.activeNoteId = id;
+      loadNoteIntoEditor(id);
+      renderNotes();
+    };
+
+    window.deleteNote = function (id) {
+      const itemEl = document.getElementById(`note-item-${id}`);
+      const performDelete = () => {
+        state.notes = state.notes.filter((n) => n.id !== id);
+        if (state.activeNoteId === id) {
+          state.activeNoteId = state.notes.length > 0 ? state.notes[0].id : null;
+          loadNoteIntoEditor(state.activeNoteId);
+        }
+        saveNotes();
+        renderNotes();
+        showToast('Note supprimée');
+      };
+
+      if (itemEl) {
+        itemEl.classList.add('liquid-exit');
+        setTimeout(performDelete, 230);
+      } else {
+        performDelete();
+      }
+    };
+
+    window.toggleTask = function (id) {
+      state.tasks = state.tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
+      saveTasks();
+      renderTasks();
+    };
+
+    window.deleteTask = function (id) {
+      const row = document.getElementById(`task-row-${id}`);
+      const performDelete = () => {
+        state.tasks = state.tasks.filter((t) => t.id !== id);
+        saveTasks();
+        renderTasks();
+      };
+
+      if (row) {
+        row.classList.add('liquid-exit');
+        setTimeout(performDelete, 220);
+      } else {
+        performDelete();
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 4. INITIALISATION AU CHARGEMENT DE LA PAGE
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      initSilentPWA();
+      loadState();
+      applyFontStyle(state.fontId, false);
+      updateBadges();
+      loadNoteIntoEditor(state.activeNoteId);
+      renderNotes();
+      renderTasks();
+
+      // Ondulation liquide goutte d'eau au clic / toucher
+      document.addEventListener('pointerdown', triggerWaterRipple, { passive: true });
+
+      // Raccourci clavier Échap pour quitter le mode plein écran
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.isFullscreen) {
+          toggleFullscreen(false);
+        }
+      });
+
+      // Ajustement fluide des pilules liquides au redimensionnement
+      window.addEventListener(
+        'resize',
+        () => {
+          switchView(state.currentView);
+          if (state.currentView === 'tasks') {
+            updateTaskFilterPill(state.taskFilter);
+          }
+        },
+        { passive: true }
+      );
+
+      // Date du jour en français
+      const dateEl = document.getElementById('current-date');
+      if (dateEl) {
+        dateEl.textContent = new Date().toLocaleDateString('fr-FR', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long'
+        });
+      }
+
+      // Navigation (Desktop & Mobile : Notes, Tâches, Paramètres)
+      document.querySelectorAll('[data-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.dataset.nav));
+      });
+
+      // Bouton Plein écran / Focus en haut à droite
+      document.getElementById('fullscreen-toggle-btn')?.addEventListener('click', () => {
+        toggleFullscreen();
+      });
+
+      // Bouton Thème Soleil / Lune en haut à droite
+      document.getElementById('theme-toggle-btn')?.addEventListener('click', toggleTheme);
+
+      // Choix de la police dans Paramètres
+      document.querySelectorAll('.font-option-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const chosenId = card.dataset.fontId;
+          applyFontStyle(chosenId, true);
+          showToast(`Style « ${FONT_STYLES[chosenId]?.label || ''} » appliqué`);
+        });
+      });
+
+      // Création d'une nouvelle note
+      document.getElementById('new-note-btn')?.addEventListener('click', () => {
+        const newId = 'note-' + Date.now();
+        const newNote = {
+          id: newId,
+          title: '',
+          body: '',
+          updatedAt: formatNowLabel()
+        };
+        state.notes.unshift(newNote);
+        state.activeNoteId = newId;
+        saveNotes();
+        loadNoteIntoEditor(newId);
+        renderNotes(newId);
+        document.getElementById('note-title-input')?.focus();
+      });
+
+      // Sauvegarde automatique instantanée lors de la saisie dans l'éditeur de note
+      let saveIndicatorTimer = null;
+      function handleEditorInput() {
+        const titleInput = document.getElementById('note-title-input');
+        const bodyInput = document.getElementById('note-body-input');
+        const updatedEl = document.getElementById('editor-updated-at');
+        const indicatorEl = document.getElementById('note-save-indicator');
+
+        const title = titleInput ? titleInput.value : '';
+        const body = bodyInput ? bodyInput.value : '';
+        const nowLabel = formatNowLabel();
+
+        if (!state.activeNoteId) {
+          const newId = 'note-' + Date.now();
+          state.activeNoteId = newId;
+          state.notes.unshift({
+            id: newId,
+            title,
+            body,
+            updatedAt: nowLabel
+          });
+        } else {
+          state.notes = state.notes.map((n) =>
+            n.id === state.activeNoteId ? { ...n, title, body, updatedAt: nowLabel } : n
+          );
+        }
+
+        if (updatedEl) updatedEl.textContent = nowLabel;
+        updateEditorStats(title, body);
+        saveNotes();
+        renderNotes();
+
+        if (indicatorEl) {
+          indicatorEl.classList.remove('opacity-0');
+          clearTimeout(saveIndicatorTimer);
+          saveIndicatorTimer = setTimeout(() => {
+            indicatorEl.classList.add('opacity-0');
+          }, 1200);
+        }
+      }
+
+      document.getElementById('note-title-input')?.addEventListener('input', handleEditorInput);
+      document.getElementById('note-body-input')?.addEventListener('input', handleEditorInput);
+
+      // Copier la note active
+      document.getElementById('copy-active-note-btn')?.addEventListener('click', () => {
+        const title = document.getElementById('note-title-input')?.value.trim() || '';
+        const body = document.getElementById('note-body-input')?.value.trim() || '';
+        const text = [title, body].filter(Boolean).join('\n\n');
+        if (!text) return;
+
+        const tempArea = document.createElement('textarea');
+        tempArea.value = text;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Note copiée');
+        } catch (e) {}
+        document.body.removeChild(tempArea);
+      });
+
+      // Supprimer la note active depuis l'éditeur
+      document.getElementById('delete-active-note-btn')?.addEventListener('click', () => {
+        if (state.activeNoteId) {
+          window.deleteNote(state.activeNoteId);
+        }
+      });
+
+      // Recherche instantanée dans les notes
+      document.getElementById('search-notes-input')?.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderNotes();
+      });
+
+      // Filtres des tâches
+      document.querySelectorAll('[data-task-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          updateTaskFilterPill(btn.dataset.taskFilter);
+          renderTasks();
+        });
+      });
+
+      // Ajout rapide d'une tâche
+      document.getElementById('task-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('task-input');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const newTaskId = 'task-' + Date.now();
+        state.tasks.unshift({
+          id: newTaskId,
+          text,
+          done: false
+        });
+        input.value = '';
+        saveTasks();
+        renderTasks(newTaskId);
+      });
+
+      // Effacer les tâches terminées
+      document.getElementById('clear-completed-btn')?.addEventListener('click', () => {
+        const before = state.tasks.length;
+        state.tasks = state.tasks.filter((t) => !t.done);
+        if (state.tasks.length < before) {
+          saveTasks();
+          renderTasks();
+          showToast('Tâches terminées effacées');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
