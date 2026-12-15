@@ -21,7 +21,7 @@
   <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
   <link id="apple-touch-icon-precomposed" rel="apple-touch-icon-precomposed" sizes="180x180" href="" />
 
-  <!-- Manifeste PWA dynamique (compatible GitHub Pages & installation native) -->
+  <!-- Manifeste PWA dynamique (compatible GitHub Pages & installation native PC/mobile) -->
   <link id="pwa-manifest" rel="manifest" href="" />
 
   <!-- Polices Google Fonts (4 styles d'écriture disponibles dans les Paramètres) -->
@@ -566,28 +566,7 @@
 
           <!-- Grille des 4 polices avec aperçu réel -->
           <div id="font-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- 1. Moderne & Épuré -->
-            <button
-              type="button"
-              data-font-id="modern"
-              style="font-family: 'Plus Jakarta Sans', sans-serif;"
-              class="font-option-card glass-card text-left rounded-2xl p-5 flex flex-col justify-between gap-4 border-2 border-transparent"
-            >
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Moderne &amp; Épuré</span>
-                  <h3 class="text-lg font-bold text-zinc-900 dark:text-white mt-0.5">Plus Jakarta Sans</h3>
-                </div>
-                <span class="font-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all">
-                  <svg class="w-3.5 h-3.5 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
-                </span>
-              </div>
-              <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                Un équilibre géométrique limpide, conçu pour une clarté immédiate.
-              </p>
-            </button>
-
-            <!-- 2. Arrondi & Doux -->
+            <!-- 1. Arrondi & Doux -->
             <button
               type="button"
               data-font-id="rounded"
@@ -605,6 +584,27 @@
               </div>
               <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
                 Des courbes douces et chaleureuses pour une lecture apaisée au quotidien.
+              </p>
+            </button>
+
+            <!-- 2. Moderne & Épuré -->
+            <button
+              type="button"
+              data-font-id="modern"
+              style="font-family: 'Plus Jakarta Sans', sans-serif;"
+              class="font-option-card glass-card text-left rounded-2xl p-5 flex flex-col justify-between gap-4 border-2 border-transparent"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Moderne &amp; Épuré</span>
+                  <h3 class="text-lg font-bold text-zinc-900 dark:text-white mt-0.5">Plus Jakarta Sans</h3>
+                </div>
+                <span class="font-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all">
+                  <svg class="w-3.5 h-3.5 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                </span>
+              </div>
+              <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                Un équilibre géométrique limpide, conçu pour une clarté immédiate.
               </p>
             </button>
 
@@ -686,16 +686,16 @@
        ===================================================================== -->
   <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-80 z-50 pointer-events-none flex flex-col gap-2"></div>
 
-  <!-- Déclencheur programmatique invisible (sans aucun bouton visible dans l'UI) -->
+  <!-- Ancrage invisible dédié au téléchargement programmatique (aucun élément visible dans l'UI) -->
   <a id="clarte-silent-download-anchor" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;"></a>
 
   <script>
     /**
      * =========================================================================
-     * 1. CONFIGURATION INVISIBLE PWA, LOGO GITHUB PAGES & ÉCRAN D'ACCUEIL
-     * Génère silencieusement les icônes haute définition (180x180, 192x192, 512x512),
-     * le manifeste compatible sous-chemins GitHub Pages (start_url: "./") et un
-     * Service Worker léger en Blob pour la reconnaissance native par les navigateurs.
+     * 1. CONFIGURATION INVISIBLE PWA, LOGO GITHUB PAGES, ÉCRAN D'ACCUEIL & PC
+     * Génère silencieusement les icônes (180x180, 192x192, 512x512), le manifeste
+     * PWA (start_url: "./"), le Service Worker léger sur http(s), le
+     * téléchargement autonome en `clarte.html` et l'installation PC native.
      * =========================================================================
      */
     function generateAppIconDataURL(size) {
@@ -815,7 +815,7 @@
       }
     }
 
-    // Capture silencieuse de beforeinstallprompt pour déclenchement programmatique optionnel
+    // Capture silencieuse de beforeinstallprompt pour l'installation de l'application sur PC / appareil
     window.__clarteInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -823,16 +823,13 @@
     });
 
     /**
-     * Sérialise une copie autonome propre du document HTML en conservant
-     * l'état actuel des champs et du thème sans inclure d'éléments transitoires.
+     * Sérialise une copie autonome propre du document HTML en synchronisant
+     * les champs courants et en excluant les ondulations transitoires.
      */
     function buildSerializedStandaloneHTML() {
       const docClone = document.documentElement.cloneNode(true);
-
-      // Nettoyer les ondulations tactiles temporaires
       docClone.querySelectorAll('.water-ripple').forEach((el) => el.remove());
 
-      // Synchroniser les valeurs courantes des champs de saisie
       const titleInput = docClone.querySelector('#note-title-input');
       const liveTitleInput = document.getElementById('note-title-input');
       if (titleInput && liveTitleInput) {
@@ -855,14 +852,16 @@
     }
 
     /**
-     * Déclenche silencieusement le téléchargement d'une copie autonome du fichier HTML.
+     * Déclenche un téléchargement réel du fichier `clarte.html` via Blob +
+     * URL.createObjectURL + `<a download="clarte.html">`, avec repli propre
+     * si l'environnement restreint le téléchargement direct.
      */
     function triggerStandaloneAppDownload(filename = 'clarte.html', options = {}) {
       const safeName = typeof filename === 'string' && filename.trim() ? filename.trim() : 'clarte.html';
       const silent = Boolean(options && options.silent);
+      const htmlString = buildSerializedStandaloneHTML();
 
       try {
-        const htmlString = buildSerializedStandaloneHTML();
         const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
         const blobUrl = URL.createObjectURL(blob);
 
@@ -872,52 +871,63 @@
           document.body.appendChild(anchor);
         }
 
-        let downloadTriggered = false;
+        anchor.href = blobUrl;
+        anchor.download = safeName;
+        anchor.rel = 'noopener';
 
-        if ('download' in HTMLAnchorElement.prototype) {
-          anchor.href = blobUrl;
-          anchor.download = safeName;
-          anchor.rel = 'noopener';
+        if (typeof anchor.click === 'function') {
+          anchor.click();
+        } else {
           anchor.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
-          downloadTriggered = true;
-        }
-
-        if (!downloadTriggered) {
-          const openedWin = window.open(blobUrl, '_blank', 'noopener,noreferrer');
-          if (!openedWin) {
-            const dataUri = 'data:text/html;charset=utf-8,' + encodeURIComponent(htmlString);
-            window.open(dataUri, '_blank', 'noopener,noreferrer');
-          }
         }
 
         setTimeout(() => {
           try {
             URL.revokeObjectURL(blobUrl);
           } catch (e) {}
-        }, 1200);
+        }, 1500);
 
         if (!silent) {
           showToast('Téléchargement de clarte.html lancé');
         }
         return true;
-      } catch (e) {
+      } catch (primaryErr) {
         try {
-          const htmlString = buildSerializedStandaloneHTML();
-          const dataUri = 'data:text/html;charset=utf-8,' + encodeURIComponent(htmlString);
-          const link = document.createElement('a');
-          link.href = dataUri;
-          link.download = safeName;
-          link.target = '_blank';
-          link.rel = 'noopener';
-          document.body.appendChild(link);
-          link.click();
-          setTimeout(() => link.remove(), 250);
+          const dataUrl = 'data:text/html;charset=utf-8,' + encodeURIComponent(htmlString);
+          const fallbackLink = document.createElement('a');
+          fallbackLink.href = dataUrl;
+          fallbackLink.download = safeName;
+          fallbackLink.rel = 'noopener';
+          fallbackLink.style.display = 'none';
+          document.body.appendChild(fallbackLink);
+          fallbackLink.click();
+          setTimeout(() => {
+            try {
+              fallbackLink.remove();
+            } catch (e) {}
+          }, 300);
+
           if (!silent) {
             showToast('Téléchargement de clarte.html lancé');
           }
           return true;
         } catch (fallbackErr) {
-          return false;
+          try {
+            const fallbackBlob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+            const fallbackBlobUrl = URL.createObjectURL(fallbackBlob);
+            window.open(fallbackBlobUrl, '_blank', 'noopener,noreferrer');
+            setTimeout(() => {
+              try {
+                URL.revokeObjectURL(fallbackBlobUrl);
+              } catch (e) {}
+            }, 1500);
+            if (!silent) {
+              showToast('Ouverture de clarte.html');
+            }
+            return true;
+          } catch (windowErr) {
+            return false;
+          }
         }
       }
     }
@@ -926,14 +936,25 @@
       return window.__clarteInstallPrompt || null;
     }
 
-    async function triggerNativeInstallPrompt() {
+    /**
+     * Déclenche l'invite native d'installation d'application sur PC / navigateur
+     * lorsque `beforeinstallprompt` a été capturé.
+     */
+    async function installAppOnPC(options = {}) {
+      const silent = Boolean(options && options.silent);
       const promptEvt = getInstallPromptEvent();
-      if (!promptEvt) return false;
+      if (!promptEvt || typeof promptEvt.prompt !== 'function') {
+        return false;
+      }
       try {
-        promptEvt.prompt();
-        const choice = await promptEvt.userChoice;
+        await promptEvt.prompt();
+        const choice = promptEvt.userChoice ? await promptEvt.userChoice : { outcome: 'dismissed' };
         window.__clarteInstallPrompt = null;
-        return choice && choice.outcome === 'accepted';
+        const accepted = Boolean(choice && choice.outcome === 'accepted');
+        if (accepted && !silent) {
+          showToast('Application Clarté installée');
+        }
+        return accepted;
       } catch (e) {
         return false;
       }
@@ -945,9 +966,10 @@
       name: 'Clarté',
       downloadApp: triggerStandaloneAppDownload,
       triggerDownload: triggerStandaloneAppDownload,
+      installApp: installAppOnPC,
+      promptInstall: installAppOnPC,
       serializeHTML: buildSerializedStandaloneHTML,
-      getInstallPromptEvent: getInstallPromptEvent,
-      promptInstall: triggerNativeInstallPrompt
+      getInstallPromptEvent: getInstallPromptEvent
     };
 
     /**
