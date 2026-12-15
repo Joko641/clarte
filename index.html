@@ -686,6 +686,9 @@
        ===================================================================== -->
   <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-80 z-50 pointer-events-none flex flex-col gap-2"></div>
 
+  <!-- Déclencheur programmatique invisible (sans aucun bouton visible dans l'UI) -->
+  <a id="clarte-silent-download-anchor" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;"></a>
+
   <script>
     /**
      * =========================================================================
@@ -809,48 +812,101 @@
     });
 
     /**
-     * Sérialise le document courant en fichier HTML autonome et déclenche un
-     * téléchargement silencieux lorsqu'il est appelé par programmation.
+     * Sérialise le document HTML complet (incluant les balises injectées à l'exécution)
+     * et déclenche le téléchargement de `clarte.html` de manière fiable sur HTTP(S),
+     * GitHub Pages, `file://` ou dans un cadre restreint / sandboxé.
      */
-    function triggerStandaloneAppDownload(filename = 'clarte.html') {
+    function buildSerializedStandaloneHTML() {
+      const docClone = document.documentElement.cloneNode(true);
+
+      // Nettoyer les ondulations transitoires et l'ancre cachée
+      docClone.querySelectorAll('.water-ripple').forEach((el) => el.remove());
+
+      // Synchroniser les valeurs actuelles des champs d'édition
+      const titleInput = docClone.querySelector('#note-title-input');
+      const liveTitleInput = document.getElementById('note-title-input');
+      if (titleInput && liveTitleInput) {
+        titleInput.setAttribute('value', liveTitleInput.value);
+      }
+
+      const bodyInput = docClone.querySelector('#note-body-input');
+      const liveBodyInput = document.getElementById('note-body-input');
+      if (bodyInput && liveBodyInput) {
+        bodyInput.textContent = liveBodyInput.value;
+      }
+
+      const taskInput = docClone.querySelector('#task-input');
+      const liveTaskInput = document.getElementById('task-input');
+      if (taskInput && liveTaskInput) {
+        taskInput.setAttribute('value', liveTaskInput.value);
+      }
+
+      return '<!DOCTYPE html>\n' + docClone.outerHTML;
+    }
+
+    function triggerStandaloneAppDownload(filename = 'clarte.html', options = {}) {
+      const safeName = typeof filename === 'string' && filename.trim() ? filename.trim() : 'clarte.html';
+      const silent = Boolean(options && options.silent);
+
       try {
-        const docClone = document.documentElement.cloneNode(true);
-
-        // Nettoyer les ondulations transitoires éventuelles
-        docClone.querySelectorAll('.water-ripple').forEach((el) => el.remove());
-
-        // Préserver les valeurs saisies dans les champs principaux si besoin
-        const titleInput = docClone.querySelector('#note-title-input');
-        const liveTitleInput = document.getElementById('note-title-input');
-        if (titleInput && liveTitleInput) {
-          titleInput.setAttribute('value', liveTitleInput.value);
-        }
-
-        const bodyInput = docClone.querySelector('#note-body-input');
-        const liveBodyInput = document.getElementById('note-body-input');
-        if (bodyInput && liveBodyInput) {
-          bodyInput.textContent = liveBodyInput.value;
-        }
-
-        const htmlString = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const htmlString = buildSerializedStandaloneHTML();
         const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
+        const blobUrl = URL.createObjectURL(blob);
 
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        link.style.display = 'none';
-        document.body.appendChild(link);
-        link.click();
+        const anchor = document.getElementById('clarte-silent-download-anchor') || document.createElement('a');
+        if (!anchor.parentNode) {
+          anchor.style.display = 'none';
+          document.body.appendChild(anchor);
+        }
+
+        let downloadTriggered = false;
+
+        if ('download' in HTMLAnchorElement.prototype) {
+          anchor.href = blobUrl;
+          anchor.download = safeName;
+          anchor.rel = 'noopener';
+          anchor.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+          downloadTriggered = true;
+        }
+
+        // Repli compatible file:// ou sandbox restreignant l'attribut download
+        if (!downloadTriggered) {
+          const openedWin = window.open(blobUrl, '_blank', 'noopener,noreferrer');
+          if (!openedWin) {
+            const dataUri = 'data:text/html;charset=utf-8,' + encodeURIComponent(htmlString);
+            window.open(dataUri, '_blank', 'noopener,noreferrer');
+          }
+        }
 
         setTimeout(() => {
-          document.body.removeChild(link);
-          URL.revokeObjectURL(url);
-        }, 250);
+          try {
+            URL.revokeObjectURL(blobUrl);
+          } catch (e) {}
+        }, 1200);
 
+        if (!silent) {
+          showToast('Téléchargement de clarte.html lancé');
+        }
         return true;
       } catch (e) {
-        return false;
+        try {
+          const htmlString = buildSerializedStandaloneHTML();
+          const dataUri = 'data:text/html;charset=utf-8,' + encodeURIComponent(htmlString);
+          const link = document.createElement('a');
+          link.href = dataUri;
+          link.download = safeName;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          document.body.appendChild(link);
+          link.click();
+          setTimeout(() => link.remove(), 250);
+          if (!silent) {
+            showToast('Téléchargement de clarte.html lancé');
+          }
+          return true;
+        } catch (fallbackErr) {
+          return false;
+        }
       }
     }
 
@@ -870,6 +926,7 @@
     window.ClarteApp = {
       name: 'Clarté',
       downloadApp: triggerStandaloneAppDownload,
+      serializeHTML: buildSerializedStandaloneHTML,
       promptInstall: triggerNativeInstallPrompt
     };
 
