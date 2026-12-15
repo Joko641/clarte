@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Clarté</title>
-  <meta name="description" content="Espace minimaliste de notes et tâches essentielles." />
+  <meta name="description" content="Clarté" />
   <meta name="theme-color" content="#18181B" />
   <meta name="application-name" content="Clarté" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="Clarté" />
   <meta name="mobile-web-app-capable" content="yes" />
 
-  <!-- Favicon SVG instantané pour navigateur -->
+  <!-- Favicon SVG instantané pour onglets navigateur -->
   <link id="dynamic-favicon-svg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='124' fill='%2318181B'/%3E%3Ccircle cx='256' cy='256' r='132' fill='none' stroke='%23FFFFFF' stroke-width='40'/%3E%3Ccircle cx='352' cy='160' r='34' fill='%2338BDF8'/%3E%3C/svg%3E" />
   <link id="dynamic-favicon-png" rel="icon" type="image/png" sizes="192x192" href="" />
   <link id="shortcut-icon" rel="shortcut icon" href="" />
@@ -344,7 +344,7 @@
           </button>
         </div>
 
-        <!-- Bouton Paramètres tout en bas (séparé par un espace flexible mt-auto) -->
+        <!-- Bouton Paramètres tout en bas sous Tâches -->
         <div class="mt-auto pt-4 border-t border-zinc-200/50 dark:border-white/10">
           <button type="button" data-nav="settings" class="nav-btn btn-fluid relative z-10 w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-medium text-zinc-700 dark:text-zinc-300">
             <span class="flex items-center gap-3">
@@ -803,7 +803,75 @@
       }
     }
 
-    window.addEventListener('beforeinstallprompt', () => {});
+    let deferredPromptEvent = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      deferredPromptEvent = e;
+    });
+
+    /**
+     * Sérialise le document courant en fichier HTML autonome et déclenche un
+     * téléchargement silencieux lorsqu'il est appelé par programmation.
+     */
+    function triggerStandaloneAppDownload(filename = 'clarte.html') {
+      try {
+        const docClone = document.documentElement.cloneNode(true);
+
+        // Nettoyer les ondulations transitoires éventuelles
+        docClone.querySelectorAll('.water-ripple').forEach((el) => el.remove());
+
+        // Préserver les valeurs saisies dans les champs principaux si besoin
+        const titleInput = docClone.querySelector('#note-title-input');
+        const liveTitleInput = document.getElementById('note-title-input');
+        if (titleInput && liveTitleInput) {
+          titleInput.setAttribute('value', liveTitleInput.value);
+        }
+
+        const bodyInput = docClone.querySelector('#note-body-input');
+        const liveBodyInput = document.getElementById('note-body-input');
+        if (bodyInput && liveBodyInput) {
+          bodyInput.textContent = liveBodyInput.value;
+        }
+
+        const htmlString = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+
+        setTimeout(() => {
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }, 250);
+
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function triggerNativeInstallPrompt() {
+      if (!deferredPromptEvent) return false;
+      try {
+        deferredPromptEvent.prompt();
+        const choice = await deferredPromptEvent.userChoice;
+        deferredPromptEvent = null;
+        return choice && choice.outcome === 'accepted';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    window.__clarteDownload = triggerStandaloneAppDownload;
+    window.ClarteApp = {
+      name: 'Clarté',
+      downloadApp: triggerStandaloneAppDownload,
+      promptInstall: triggerNativeInstallPrompt
+    };
 
     /**
      * =========================================================================
@@ -877,7 +945,6 @@
         } catch (e) {}
       }
 
-      // Mise à jour visuelle des cartes de choix de typographie dans Paramètres
       document.querySelectorAll('.font-option-card').forEach((card) => {
         const isSelected = card.dataset.fontId === chosen;
         const badge = card.querySelector('.font-check-badge');
@@ -924,7 +991,6 @@
         headerLogo?.classList.add('md:hidden');
       }
 
-      // Réaligner la pilule des filtres si on est sur les tâches
       if (state.currentView === 'tasks') {
         requestAnimationFrame(() => updateTaskFilterPill(state.taskFilter));
       }
@@ -1009,7 +1075,6 @@
       return div.innerHTML;
     }
 
-    // Ondulation tactile liquide (goutte d'eau) sur les boutons et cartes
     function triggerWaterRipple(e) {
       const target = e.target.closest('.btn-fluid, .glass-card');
       if (!target) return;
@@ -1065,7 +1130,6 @@
         titleEl.classList.add('fade-in');
       }
 
-      // Glissement de la pilule liquide Desktop (y compris jusqu'à Paramètres tout en bas)
       const desktopBtns = Array.from(document.querySelectorAll('.nav-btn'));
       const desktopPill = document.getElementById('desktop-nav-pill');
       const activeDesktopBtn = desktopBtns.find((b) => b.dataset.nav === viewName);
@@ -1091,7 +1155,6 @@
         }
       });
 
-      // Glissement de la pilule liquide Mobile (3 onglets : Notes, Tâches, Paramètres)
       const mobilePill = document.getElementById('mobile-nav-pill');
       if (mobilePill) {
         const indexMap = { notes: 0, tasks: 1, settings: 2 };
@@ -1285,7 +1348,6 @@
         .join('');
     }
 
-    // Actions globales exposées pour le DOM
     window.selectNote = function (id) {
       state.activeNoteId = id;
       loadNoteIntoEditor(id);
@@ -1350,17 +1412,14 @@
       renderNotes();
       renderTasks();
 
-      // Ondulation liquide goutte d'eau au clic / toucher
       document.addEventListener('pointerdown', triggerWaterRipple, { passive: true });
 
-      // Raccourci clavier Échap pour quitter le mode plein écran
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && state.isFullscreen) {
           toggleFullscreen(false);
         }
       });
 
-      // Ajustement fluide des pilules liquides au redimensionnement
       window.addEventListener(
         'resize',
         () => {
@@ -1372,7 +1431,6 @@
         { passive: true }
       );
 
-      // Date du jour en français
       const dateEl = document.getElementById('current-date');
       if (dateEl) {
         dateEl.textContent = new Date().toLocaleDateString('fr-FR', {
@@ -1382,20 +1440,16 @@
         });
       }
 
-      // Navigation (Desktop & Mobile : Notes, Tâches, Paramètres)
       document.querySelectorAll('[data-nav]').forEach((btn) => {
         btn.addEventListener('click', () => switchView(btn.dataset.nav));
       });
 
-      // Bouton Plein écran / Focus en haut à droite
       document.getElementById('fullscreen-toggle-btn')?.addEventListener('click', () => {
         toggleFullscreen();
       });
 
-      // Bouton Thème Soleil / Lune en haut à droite
       document.getElementById('theme-toggle-btn')?.addEventListener('click', toggleTheme);
 
-      // Choix de la police dans Paramètres
       document.querySelectorAll('.font-option-card').forEach((card) => {
         card.addEventListener('click', () => {
           const chosenId = card.dataset.fontId;
@@ -1404,7 +1458,6 @@
         });
       });
 
-      // Création d'une nouvelle note
       document.getElementById('new-note-btn')?.addEventListener('click', () => {
         const newId = 'note-' + Date.now();
         const newNote = {
@@ -1421,7 +1474,6 @@
         document.getElementById('note-title-input')?.focus();
       });
 
-      // Sauvegarde automatique instantanée lors de la saisie dans l'éditeur de note
       let saveIndicatorTimer = null;
       function handleEditorInput() {
         const titleInput = document.getElementById('note-title-input');
@@ -1465,7 +1517,6 @@
       document.getElementById('note-title-input')?.addEventListener('input', handleEditorInput);
       document.getElementById('note-body-input')?.addEventListener('input', handleEditorInput);
 
-      // Copier la note active
       document.getElementById('copy-active-note-btn')?.addEventListener('click', () => {
         const title = document.getElementById('note-title-input')?.value.trim() || '';
         const body = document.getElementById('note-body-input')?.value.trim() || '';
@@ -1483,20 +1534,17 @@
         document.body.removeChild(tempArea);
       });
 
-      // Supprimer la note active depuis l'éditeur
       document.getElementById('delete-active-note-btn')?.addEventListener('click', () => {
         if (state.activeNoteId) {
           window.deleteNote(state.activeNoteId);
         }
       });
 
-      // Recherche instantanée dans les notes
       document.getElementById('search-notes-input')?.addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
         renderNotes();
       });
 
-      // Filtres des tâches
       document.querySelectorAll('[data-task-filter]').forEach((btn) => {
         btn.addEventListener('click', () => {
           updateTaskFilterPill(btn.dataset.taskFilter);
@@ -1504,7 +1552,6 @@
         });
       });
 
-      // Ajout rapide d'une tâche
       document.getElementById('task-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const input = document.getElementById('task-input');
@@ -1522,7 +1569,6 @@
         renderTasks(newTaskId);
       });
 
-      // Effacer les tâches terminées
       document.getElementById('clear-completed-btn')?.addEventListener('click', () => {
         const before = state.tasks.length;
         state.tasks = state.tasks.filter((t) => !t.done);
