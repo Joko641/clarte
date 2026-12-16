@@ -347,7 +347,7 @@
   <aside id="desktop-sidebar" class="hidden md:flex md:w-72 lg:w-76 md:flex-col md:fixed md:inset-y-4 md:left-4 rounded-3xl glass-panel z-30">
     <!-- En-tête avec Logo minimaliste Clarté -->
     <div class="px-6 pt-7 pb-6 flex items-center gap-3.5">
-      <div class="w-10 h-10 rounded-2xl shadow-sm flex items-center justify-center bg-gradient-to-br from-zinc-900 to-zinc-700 dark:from-zinc-800 dark:to-zinc-950 border border-white/20 shrink-0 transition-transform duration-500 hover:scale-105" style="transition-timing-function: var(--spring-bounce);">
+      <div id="sidebar-brand-logo" class="w-10 h-10 rounded-2xl shadow-sm flex items-center justify-center bg-gradient-to-br from-zinc-900 to-zinc-700 dark:from-zinc-800 dark:to-zinc-950 border border-white/20 shrink-0 transition-transform duration-500 hover:scale-105" style="transition-timing-function: var(--spring-bounce);">
         <svg class="w-6 h-6" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <circle cx="256" cy="256" r="132" stroke="#FFFFFF" stroke-width="42" />
           <circle cx="352" cy="160" r="34" fill="#38BDF8" />
@@ -696,6 +696,100 @@
             </button>
           </div>
         </div>
+
+        <!-- Apparence du logo (Saisons, Noël avec bonnet, Halloween, Classique) -->
+        <div class="glass-panel rounded-3xl p-5 sm:p-8 space-y-6">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white">Icône &amp; Logo de l’application</h2>
+            <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">Personnalisez le logo dans l’application, l’onglet du navigateur et l’écran d’accueil.</p>
+          </div>
+
+          <div id="logo-options-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4">
+            <!-- 1. Classique -->
+            <button type="button" data-logo-id="default" class="logo-option-card glass-card text-left rounded-2xl p-4 flex flex-col justify-between gap-3 border-2 border-transparent">
+              <div class="flex items-center justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl shadow-sm flex items-center justify-center bg-gradient-to-br from-zinc-900 to-zinc-700 dark:from-zinc-800 dark:to-zinc-950 border border-white/20 shrink-0" data-logo-preview="default"></div>
+                <span class="logo-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all">
+                  <svg class="w-3.5 h-3.5 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                </span>
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">Classique</h3>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Épuré &amp; intemporel</p>
+              </div>
+            </button>
+
+            <!-- 2. Noël (avec bonnet de Père Noël) -->
+            <button type="button" data-logo-id="christmas" class="logo-option-card glass-card text-left rounded-2xl p-4 flex flex-col justify-between gap-3 border-2 border-transparent">
+              <div class="flex items-center justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl shadow-sm flex items-center justify-center bg-gradient-to-br from-red-900 to-zinc-900 border border-white/20 shrink-0" data-logo-preview="christmas"></div>
+                <span class="logo-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all">
+                  <svg class="w-3.5 h-3.5 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                </span>
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">Noël</h3>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Bonnet &amp; esprit d’hiver</p>
+              </div>
+            </button>
+
+            <!-- 3. Halloween -->
+            <button type="button" data-logo-id="halloween" class="logo-option-card glass-card text-left rounded-2xl p-4 flex flex-col justify-between gap-3 border-2 border-transparent">
+              <div class="flex items-center justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl shadow-sm flex items-center justify-center bg-gradient-to-br from-zinc-950 to-orange-950 border border-white/20 shrink-0" data-logo-preview="halloween"></div>
+                <span class="logo-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all">
+                  <svg class="w-3.5 h-3.5 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                </span>
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">Halloween</h3>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Citrouille &amp; nuit d’octobre</p>
+              </div>
+            </button>
+
+            <!-- 4. Printemps -->
+            <button type="button" data-logo-id="spring" class="logo-option-card glass-card text-left rounded-2xl p-4 flex flex-col justify-between gap-3 border-2 border-transparent">
+              <div class="flex items-center justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl shadow-sm flex items-center justify-center bg-gradient-to-br from-emerald-900 to-zinc-900 border border-white/20 shrink-0" data-logo-preview="spring"></div>
+                <span class="logo-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all">
+                  <svg class="w-3.5 h-3.5 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                </span>
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">Printemps</h3>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Fleur de cerisier</p>
+              </div>
+            </button>
+
+            <!-- 5. Été -->
+            <button type="button" data-logo-id="summer" class="logo-option-card glass-card text-left rounded-2xl p-4 flex flex-col justify-between gap-3 border-2 border-transparent">
+              <div class="flex items-center justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl shadow-sm flex items-center justify-center bg-gradient-to-br from-sky-800 to-zinc-900 border border-white/20 shrink-0" data-logo-preview="summer"></div>
+                <span class="logo-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all">
+                  <svg class="w-3.5 h-3.5 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                </span>
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">Été</h3>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Soleil éclatant</p>
+              </div>
+            </button>
+
+            <!-- 6. Automne -->
+            <button type="button" data-logo-id="autumn" class="logo-option-card glass-card text-left rounded-2xl p-4 flex flex-col justify-between gap-3 border-2 border-transparent">
+              <div class="flex items-center justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl shadow-sm flex items-center justify-center bg-gradient-to-br from-amber-900 to-zinc-900 border border-white/20 shrink-0" data-logo-preview="autumn"></div>
+                <span class="logo-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all">
+                  <svg class="w-3.5 h-3.5 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                </span>
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">Automne</h3>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Feuille dorée</p>
+              </div>
+            </button>
+          </div>
+        </div>
       </section>
 
       <!-- =================================================================
@@ -832,68 +926,369 @@
      * `<a download>` temporaire nettoyé après déclenchement.
      * =========================================================================
      */
-    function generateAppIconDataURL(size) {
+    const LOGO_THEMES = {
+      default: {
+        label: 'Classique',
+        bgStart: '#18181B',
+        bgEnd: '#3F3F46',
+        ringColor: '#FFFFFF',
+        dotColor: '#38BDF8',
+        themeColor: '#18181B',
+        cardGradient: 'from-zinc-900 to-zinc-700 dark:from-zinc-800 dark:to-zinc-950'
+      },
+      christmas: {
+        label: 'Noël',
+        bgStart: '#7F1D1D',
+        bgEnd: '#18181B',
+        ringColor: '#FFFFFF',
+        dotColor: '#FACC15',
+        themeColor: '#7F1D1D',
+        cardGradient: 'from-red-900 to-zinc-900'
+      },
+      halloween: {
+        label: 'Halloween',
+        bgStart: '#09090B',
+        bgEnd: '#7C2D12',
+        ringColor: '#FB923C',
+        dotColor: '#A855F7',
+        themeColor: '#18181B',
+        cardGradient: 'from-zinc-950 to-orange-950'
+      },
+      spring: {
+        label: 'Printemps',
+        bgStart: '#064E3B',
+        bgEnd: '#18181B',
+        ringColor: '#FFFFFF',
+        dotColor: '#F472B6',
+        themeColor: '#064E3B',
+        cardGradient: 'from-emerald-900 to-zinc-900'
+      },
+      summer: {
+        label: 'Été',
+        bgStart: '#0369A1',
+        bgEnd: '#18181B',
+        ringColor: '#FFFFFF',
+        dotColor: '#FBBF24',
+        themeColor: '#0369A1',
+        cardGradient: 'from-sky-800 to-zinc-900'
+      },
+      autumn: {
+        label: 'Automne',
+        bgStart: '#78350F',
+        bgEnd: '#18181B',
+        ringColor: '#FDE68A',
+        dotColor: '#F97316',
+        themeColor: '#78350F',
+        cardGradient: 'from-amber-900 to-zinc-900'
+      }
+    };
+
+    function getLogoInnerSVG(logoId = 'default') {
+      const cfg = LOGO_THEMES[logoId] || LOGO_THEMES.default;
+      const baseRing = `<circle cx="256" cy="264" r="126" stroke="${cfg.ringColor}" stroke-width="40" />`;
+
+      if (logoId === 'christmas') {
+        // Anneau Clarté + Bonnet de Père Noël posé en haut à droite de l'anneau + flocons
+        return `
+          <circle cx="256" cy="272" r="124" stroke="#FFFFFF" stroke-width="40" />
+          <!-- Bonnet de Père Noël -->
+          <path d="M236 146 C264 62, 362 56, 412 128 C374 134, 344 156, 336 184 Z" fill="#EF4444" />
+          <path d="M224 148 Q284 128 344 182" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" />
+          <circle cx="416" cy="134" r="22" fill="#FFFFFF" />
+          <!-- Petits éclats d'hiver -->
+          <circle cx="132" cy="150" r="12" fill="#BAE6FD" />
+          <circle cx="384" cy="378" r="14" fill="#FACC15" />
+        `;
+      }
+
+      if (logoId === 'halloween') {
+        // Anneau citrouille + chapeau de sorcière / tige + éclat violet
+        return `
+          <circle cx="256" cy="272" r="124" stroke="#FB923C" stroke-width="40" />
+          <!-- Chapeau pointu de sorcière -->
+          <path d="M228 150 L294 64 L344 176 Z" fill="#7E22CE" />
+          <ellipse cx="286" cy="166" rx="74" ry="16" transform="rotate(14 286 166)" fill="#9333EA" />
+          <circle cx="364" cy="364" r="24" fill="#A855F7" />
+        `;
+      }
+
+      if (logoId === 'spring') {
+        // Anneau + fleur de cerisier (sakura) à 5 pétales
+        return `
+          ${baseRing}
+          <g transform="translate(354, 158)">
+            <circle cx="0" cy="-22" r="16" fill="#F9A8D4" />
+            <circle cx="21" cy="-7" r="16" fill="#F9A8D4" />
+            <circle cx="13" cy="18" r="16" fill="#F9A8D4" />
+            <circle cx="-13" cy="18" r="16" fill="#F9A8D4" />
+            <circle cx="-21" cy="-7" r="16" fill="#F9A8D4" />
+            <circle cx="0" cy="0" r="10" fill="#FDE047" />
+          </g>
+        `;
+      }
+
+      if (logoId === 'summer') {
+        // Anneau + soleil rayonnant
+        return `
+          ${baseRing}
+          <g transform="translate(356, 156)">
+            <circle cx="0" cy="0" r="28" fill="#FBBF24" />
+            <circle cx="0" cy="0" r="42" stroke="#FDE68A" stroke-width="10" stroke-dasharray="12 14" />
+          </g>
+        `;
+      }
+
+      if (logoId === 'autumn') {
+        // Anneau doré + feuille d'automne
+        return `
+          ${baseRing}
+          <path d="M352 118 C388 124, 398 164, 366 194 C336 184, 326 146, 352 118 Z" fill="#F97316" />
+          <path d="M342 204 L374 140" stroke="#FEF3C7" stroke-width="8" stroke-linecap="round" />
+        `;
+      }
+
+      return `
+        <circle cx="256" cy="256" r="132" stroke="#FFFFFF" stroke-width="42" />
+        <circle cx="352" cy="160" r="34" fill="#38BDF8" />
+      `;
+    }
+
+    function buildFullLogoSVGString(logoId = 'default', rounded = true) {
+      const cfg = LOGO_THEMES[logoId] || LOGO_THEMES.default;
+      const rx = rounded ? '124' : '0';
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none"><defs><linearGradient id="g" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="${cfg.bgStart}"/><stop offset="100%" stop-color="${cfg.bgEnd}"/></linearGradient></defs><rect width="512" height="512" rx="${rx}" fill="url(#g)"/>${getLogoInnerSVG(logoId)}</svg>`;
+    }
+
+    function generateAppIconDataURL(size, logoId = 'default', maskable = false) {
       try {
+        const cfg = LOGO_THEMES[logoId] || LOGO_THEMES.default;
         const canvas = document.createElement('canvas');
         canvas.width = size;
         canvas.height = size;
         const ctx = canvas.getContext('2d');
 
-        const radius = Math.round(size * 0.24);
+        const radius = maskable ? 0 : Math.round(size * 0.24);
         const grad = ctx.createLinearGradient(0, 0, size, size);
-        grad.addColorStop(0, '#18181B');
-        grad.addColorStop(1, '#3F3F46');
+        grad.addColorStop(0, cfg.bgStart);
+        grad.addColorStop(1, cfg.bgEnd);
 
         ctx.beginPath();
-        ctx.moveTo(radius, 0);
-        ctx.lineTo(size - radius, 0);
-        ctx.quadraticCurveTo(size, 0, size, radius);
-        ctx.lineTo(size, size - radius);
-        ctx.quadraticCurveTo(size, size, size - radius, size);
-        ctx.lineTo(radius, size);
-        ctx.quadraticCurveTo(0, size, 0, size - radius);
-        ctx.lineTo(0, radius);
-        ctx.quadraticCurveTo(0, 0, radius, 0);
+        if (radius > 0) {
+          ctx.moveTo(radius, 0);
+          ctx.lineTo(size - radius, 0);
+          ctx.quadraticCurveTo(size, 0, size, radius);
+          ctx.lineTo(size, size - radius);
+          ctx.quadraticCurveTo(size, size, size - radius, size);
+          ctx.lineTo(radius, size);
+          ctx.quadraticCurveTo(0, size, 0, size - radius);
+          ctx.lineTo(0, radius);
+          ctx.quadraticCurveTo(0, 0, radius, 0);
+        } else {
+          ctx.rect(0, 0, size, size);
+        }
         ctx.closePath();
         ctx.fillStyle = grad;
         ctx.fill();
 
-        // Anneau central blanc minimaliste
-        ctx.beginPath();
-        ctx.arc(size / 2, size / 2, size * 0.25, 0, Math.PI * 2);
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = Math.max(4, size * 0.075);
-        ctx.stroke();
+        const scale = size / 512;
+        ctx.save();
+        ctx.scale(scale, scale);
 
-        // Point d'accent bleu ciel
-        ctx.beginPath();
-        ctx.arc(size * 0.68, size * 0.32, size * 0.065, 0, Math.PI * 2);
-        ctx.fillStyle = '#38BDF8';
-        ctx.fill();
+        if (logoId === 'christmas') {
+          // Anneau
+          ctx.beginPath();
+          ctx.arc(256, 272, 124, 0, Math.PI * 2);
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 40;
+          ctx.stroke();
 
+          // Bonnet rouge de Père Noël
+          ctx.beginPath();
+          ctx.moveTo(236, 146);
+          ctx.bezierCurveTo(264, 62, 362, 56, 412, 128);
+          ctx.bezierCurveTo(374, 134, 344, 156, 336, 184);
+          ctx.closePath();
+          ctx.fillStyle = '#EF4444';
+          ctx.fill();
+
+          // Bordure blanche du bonnet
+          ctx.beginPath();
+          ctx.moveTo(224, 148);
+          ctx.quadraticCurveTo(284, 128, 344, 182);
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 28;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          // Pompon blanc
+          ctx.beginPath();
+          ctx.arc(416, 134, 22, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+
+          // Éclat doré
+          ctx.beginPath();
+          ctx.arc(384, 378, 14, 0, Math.PI * 2);
+          ctx.fillStyle = '#FACC15';
+          ctx.fill();
+        } else if (logoId === 'halloween') {
+          ctx.beginPath();
+          ctx.arc(256, 272, 124, 0, Math.PI * 2);
+          ctx.strokeStyle = '#FB923C';
+          ctx.lineWidth = 40;
+          ctx.stroke();
+
+          // Chapeau de sorcière
+          ctx.beginPath();
+          ctx.moveTo(228, 150);
+          ctx.lineTo(294, 64);
+          ctx.lineTo(344, 176);
+          ctx.closePath();
+          ctx.fillStyle = '#7E22CE';
+          ctx.fill();
+
+          ctx.save();
+          ctx.translate(286, 166);
+          ctx.rotate((14 * Math.PI) / 180);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 74, 16, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#9333EA';
+          ctx.fill();
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.arc(364, 364, 24, 0, Math.PI * 2);
+          ctx.fillStyle = '#A855F7';
+          ctx.fill();
+        } else if (logoId === 'spring') {
+          ctx.beginPath();
+          ctx.arc(256, 264, 126, 0, Math.PI * 2);
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 40;
+          ctx.stroke();
+
+          const petals = [
+            [0, -22], [21, -7], [13, 18], [-13, 18], [-21, -7]
+          ];
+          petals.forEach(([px, py]) => {
+            ctx.beginPath();
+            ctx.arc(354 + px, 158 + py, 16, 0, Math.PI * 2);
+            ctx.fillStyle = '#F9A8D4';
+            ctx.fill();
+          });
+          ctx.beginPath();
+          ctx.arc(354, 158, 10, 0, Math.PI * 2);
+          ctx.fillStyle = '#FDE047';
+          ctx.fill();
+        } else if (logoId === 'summer') {
+          ctx.beginPath();
+          ctx.arc(256, 264, 126, 0, Math.PI * 2);
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 40;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(356, 156, 28, 0, Math.PI * 2);
+          ctx.fillStyle = '#FBBF24';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(356, 156, 42, 0, Math.PI * 2);
+          ctx.strokeStyle = '#FDE68A';
+          ctx.lineWidth = 10;
+          ctx.setLineDash([12, 14]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else if (logoId === 'autumn') {
+          ctx.beginPath();
+          ctx.arc(256, 264, 126, 0, Math.PI * 2);
+          ctx.strokeStyle = '#FDE68A';
+          ctx.lineWidth = 40;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(352, 118);
+          ctx.bezierCurveTo(388, 124, 398, 164, 366, 194);
+          ctx.bezierCurveTo(336, 184, 326, 146, 352, 118);
+          ctx.fillStyle = '#F97316';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(342, 204);
+          ctx.lineTo(374, 140);
+          ctx.strokeStyle = '#FEF3C7';
+          ctx.lineWidth = 8;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(256, 256, 132, 0, Math.PI * 2);
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 42;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(352, 160, 34, 0, Math.PI * 2);
+          ctx.fillStyle = '#38BDF8';
+          ctx.fill();
+        }
+
+        ctx.restore();
         return canvas.toDataURL('image/png');
       } catch (e) {
         return '';
       }
     }
 
-    function initSilentPWA() {
+    let currentManifestObjectURL = null;
+
+    function updateDynamicPWAAndFavicons(logoId = 'default') {
       try {
-        const icon180 = generateAppIconDataURL(180);
-        const icon192 = generateAppIconDataURL(192);
-        const icon512 = generateAppIconDataURL(512);
+        const cfg = LOGO_THEMES[logoId] || LOGO_THEMES.default;
+        const icon180 = generateAppIconDataURL(180, logoId, false);
+        const icon192 = generateAppIconDataURL(192, logoId, false);
+        const icon192Mask = generateAppIconDataURL(192, logoId, true);
+        const icon512 = generateAppIconDataURL(512, logoId, false);
+        const icon512Mask = generateAppIconDataURL(512, logoId, true);
+
+        const svgFull = buildFullLogoSVGString(logoId, true);
+        const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgFull);
+
+        // 1. Mise à jour immédiate de l'icône d'onglet navigateur (favicon SVG + PNG)
+        const favSvg = document.getElementById('dynamic-favicon-svg');
+        if (favSvg) favSvg.setAttribute('href', svgDataUrl);
 
         if (icon192) {
           document.getElementById('dynamic-favicon-png')?.setAttribute('href', icon192);
           document.getElementById('shortcut-icon')?.setAttribute('href', icon192);
         }
 
+        // 2. Mise à jour des icônes d'écran d'accueil iOS / iPadOS (Apple Touch Icon)
         if (icon180) {
           document.getElementById('apple-touch-icon')?.setAttribute('href', icon180);
           document.getElementById('apple-touch-icon-precomposed')?.setAttribute('href', icon180);
         }
 
+        // 3. Mise à jour de la couleur système du navigateur
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', cfg.themeColor);
+
+        // 4. Mise à jour du manifeste PWA dynamique (avec start_url incluant ?logo=... pour persister sur l'écran d'accueil)
         const resolvedStartUrl = (() => {
+          try {
+            if (window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+              const u = new URL(window.location.href);
+              if (logoId && logoId !== 'default') {
+                u.searchParams.set('logo', logoId);
+              } else {
+                u.searchParams.delete('logo');
+              }
+              return u.href;
+            }
+          } catch (e) {}
+          return logoId && logoId !== 'default' ? `./?logo=${encodeURIComponent(logoId)}` : './';
+        })();
+
+        const resolvedScope = (() => {
           try {
             if (window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
               return new URL('./', window.location.href).href;
@@ -902,16 +1297,14 @@
           return './';
         })();
 
-        const svgDataUrl = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='124' fill='%2318181B'/%3E%3Ccircle cx='256' cy='256' r='132' fill='none' stroke='%23FFFFFF' stroke-width='40'/%3E%3Ccircle cx='352' cy='160' r='34' fill='%2338BDF8'/%3E%3C/svg%3E";
-
         const manifestIcons = [];
         if (icon192) {
           manifestIcons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' });
-          manifestIcons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'maskable' });
+          manifestIcons.push({ src: icon192Mask || icon192, sizes: '192x192', type: 'image/png', purpose: 'maskable' });
         }
         if (icon512) {
           manifestIcons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' });
-          manifestIcons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' });
+          manifestIcons.push({ src: icon512Mask || icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' });
         }
         manifestIcons.push({ src: svgDataUrl, sizes: 'any', type: 'image/svg+xml', purpose: 'any' });
 
@@ -921,18 +1314,40 @@
           short_name: 'Clarté',
           description: 'Clarté — Notes & Tâches minimalistes',
           start_url: resolvedStartUrl,
-          scope: resolvedStartUrl,
+          scope: resolvedScope,
           display: 'standalone',
           display_override: ['window-controls-overlay', 'standalone', 'minimal-ui'],
           background_color: '#F2F5F9',
-          theme_color: '#18181B',
+          theme_color: cfg.themeColor,
           orientation: 'any',
           icons: manifestIcons
         };
 
+        if (currentManifestObjectURL) {
+          try { URL.revokeObjectURL(currentManifestObjectURL); } catch (e) {}
+        }
         const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const manifestURL = URL.createObjectURL(manifestBlob);
-        document.getElementById('pwa-manifest')?.setAttribute('href', manifestURL);
+        currentManifestObjectURL = URL.createObjectURL(manifestBlob);
+        document.getElementById('pwa-manifest')?.setAttribute('href', currentManifestObjectURL);
+
+        // Synchroniser silencieusement l'URL sur http/https pour que l'ajout à l'écran d'accueil conserve le logo choisi
+        try {
+          if (window.history && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+            const nextUrl = new URL(window.location.href);
+            if (logoId && logoId !== 'default') {
+              nextUrl.searchParams.set('logo', logoId);
+            } else {
+              nextUrl.searchParams.delete('logo');
+            }
+            window.history.replaceState(null, '', nextUrl.toString());
+          }
+        } catch (e) {}
+      } catch (err) {}
+    }
+
+    function initSilentPWA() {
+      try {
+        updateDynamicPWAAndFavicons(state.logoId || 'default');
 
         // Capture silencieuse de l'invite d'installation native Microsoft Edge / Chromium PC
         window.__deferredInstallPrompt = null;
@@ -980,10 +1395,6 @@
       }
     }
 
-    /**
-     * Sérialise une copie autonome du document HTML avec les valeurs actuelles
-     * des champs tout en retirant les ondulations transitoires.
-     */
     function buildSerializedStandaloneHTML() {
       const docClone = document.documentElement.cloneNode(true);
       docClone.querySelectorAll('.water-ripple').forEach((el) => el.remove());
@@ -1001,6 +1412,7 @@
               tasks: state.tasks,
               events: state.events,
               fontId: state.fontId,
+              logoId: state.logoId,
               theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light'
             })};
             if (!localStorage.getItem('${STORAGE_KEYS.NOTES}')) {
@@ -1014,6 +1426,9 @@
             }
             if (!localStorage.getItem('${STORAGE_KEYS.FONT}')) {
               localStorage.setItem('${STORAGE_KEYS.FONT}', snapshot.fontId);
+            }
+            if (!localStorage.getItem('${STORAGE_KEYS.LOGO}') && snapshot.logoId) {
+              localStorage.setItem('${STORAGE_KEYS.LOGO}', snapshot.logoId);
             }
             if (!localStorage.getItem('${STORAGE_KEYS.THEME}')) {
               localStorage.setItem('${STORAGE_KEYS.THEME}', snapshot.theme);
@@ -1099,7 +1514,8 @@
       TASKS: 'clarte_pwa_tasks_v2',
       EVENTS: 'clarte_pwa_events_v1',
       THEME: 'clarte_pwa_theme_v2',
-      FONT: 'clarte_pwa_font_v2'
+      FONT: 'clarte_pwa_font_v2',
+      LOGO: 'clarte_pwa_logo_v1'
     };
 
     const FONT_STYLES = {
@@ -1137,6 +1553,7 @@
       searchQuery: '',
       taskFilter: 'all',
       fontId: 'modern',
+      logoId: 'default',
       isFullscreen: false,
       calendarMonthDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
       selectedDateKey: toISODateKey(new Date())
@@ -1159,6 +1576,67 @@
       try {
         localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
       } catch (e) {}
+    }
+
+    function applyLogoStyle(logoId, persist = true) {
+      const chosen = LOGO_THEMES[logoId] ? logoId : 'default';
+      const cfg = LOGO_THEMES[chosen];
+      state.logoId = chosen;
+
+      if (persist) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.LOGO, chosen);
+        } catch (e) {}
+      }
+
+      const innerSVG = getLogoInnerSVG(chosen);
+
+      // 1. Mettre à jour le logo dans la barre latérale desktop
+      const sidebarLogo = document.getElementById('sidebar-brand-logo');
+      if (sidebarLogo) {
+        sidebarLogo.className = `w-10 h-10 rounded-2xl shadow-sm flex items-center justify-center bg-gradient-to-br ${cfg.cardGradient} border border-white/20 shrink-0 transition-all duration-500 hover:scale-105`;
+        sidebarLogo.innerHTML = `<svg class="w-6 h-6" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${innerSVG}</svg>`;
+      }
+
+      // 2. Mettre à jour le logo dans l'en-tête mobile / plein écran
+      const headerLogo = document.getElementById('header-logo');
+      if (headerLogo) {
+        const wasHiddenOnDesktop = headerLogo.classList.contains('md:hidden');
+        headerLogo.className = `${wasHiddenOnDesktop ? 'md:hidden ' : ''}w-10 h-10 rounded-2xl shadow-sm flex items-center justify-center bg-gradient-to-br ${cfg.cardGradient} border border-white/15 shrink-0 transition-all duration-500`;
+        headerLogo.innerHTML = `<svg class="w-5 h-5" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${innerSVG}</svg>`;
+      }
+
+      // 3. Remplir les miniatures dans Paramètres
+      document.querySelectorAll('[data-logo-preview]').forEach((previewEl) => {
+        const id = previewEl.dataset.logoPreview;
+        previewEl.innerHTML = `<svg class="w-6 h-6" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${getLogoInnerSVG(id)}</svg>`;
+      });
+
+      // 4. Mettre en évidence la carte sélectionnée dans Paramètres
+      document.querySelectorAll('.logo-option-card').forEach((card) => {
+        const isSelected = card.dataset.logoId === chosen;
+        const badge = card.querySelector('.logo-check-badge');
+        const checkIcon = badge?.querySelector('svg');
+
+        if (isSelected) {
+          card.classList.add('border-sky-500/80', 'dark:border-sky-400/80', 'ring-2', 'ring-sky-500/20');
+          card.classList.remove('border-transparent');
+          if (badge) {
+            badge.className = 'logo-check-badge spring-pop w-6 h-6 rounded-full flex items-center justify-center bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 border border-transparent transition-all';
+          }
+          if (checkIcon) checkIcon.classList.remove('opacity-0');
+        } else {
+          card.classList.remove('border-sky-500/80', 'dark:border-sky-400/80', 'ring-2', 'ring-sky-500/20');
+          card.classList.add('border-transparent');
+          if (badge) {
+            badge.className = 'logo-check-badge w-6 h-6 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-600 transition-all';
+          }
+          if (checkIcon) checkIcon.classList.add('opacity-0');
+        }
+      });
+
+      // 5. Mettre à jour le favicon navigateur, l'icône d'écran d'accueil et le manifeste PWA
+      updateDynamicPWAAndFavicons(chosen);
     }
 
     function applyFontStyle(fontId, persist = true) {
@@ -1228,6 +1706,15 @@
         const savedFont = localStorage.getItem(STORAGE_KEYS.FONT);
         if (savedFont && FONT_STYLES[savedFont]) {
           state.fontId = savedFont;
+        }
+
+        let urlLogo = null;
+        try {
+          urlLogo = new URLSearchParams(window.location.search).get('logo');
+        } catch (e) {}
+        const savedLogo = urlLogo || localStorage.getItem(STORAGE_KEYS.LOGO);
+        if (savedLogo && LOGO_THEMES[savedLogo]) {
+          state.logoId = savedLogo;
         }
 
         const rawNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
@@ -1856,9 +2343,10 @@
      */
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
-      initSilentPWA();
       loadState();
+      initSilentPWA();
       applyFontStyle(state.fontId, false);
+      applyLogoStyle(state.logoId, false);
       updateBadges();
       loadNoteIntoEditor(state.activeNoteId);
       renderNotes();
@@ -1928,6 +2416,14 @@
           const chosenId = card.dataset.fontId;
           applyFontStyle(chosenId, true);
           showToast(`Style « ${FONT_STYLES[chosenId]?.label || ''} » appliqué`);
+        });
+      });
+
+      document.querySelectorAll('.logo-option-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const chosenLogo = card.dataset.logoId;
+          applyLogoStyle(chosenLogo, true);
+          showToast(`Logo « ${LOGO_THEMES[chosenLogo]?.label || ''} » appliqué`);
         });
       });
 
