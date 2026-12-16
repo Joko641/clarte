@@ -757,42 +757,65 @@
           document.getElementById('apple-touch-icon-precomposed')?.setAttribute('href', icon180);
         }
 
+        const resolvedStartUrl = (() => {
+          try {
+            if (window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+              return new URL('./', window.location.href).href;
+            }
+          } catch (e) {}
+          return './';
+        })();
+
+        const svgDataUrl = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='124' fill='%2318181B'/%3E%3Ccircle cx='256' cy='256' r='132' fill='none' stroke='%23FFFFFF' stroke-width='40'/%3E%3Ccircle cx='352' cy='160' r='34' fill='%2338BDF8'/%3E%3C/svg%3E";
+
+        const manifestIcons = [];
+        if (icon192) {
+          manifestIcons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' });
+          manifestIcons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'maskable' });
+        }
+        if (icon512) {
+          manifestIcons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' });
+          manifestIcons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' });
+        }
+        manifestIcons.push({ src: svgDataUrl, sizes: 'any', type: 'image/svg+xml', purpose: 'any' });
+
         const manifest = {
+          id: resolvedStartUrl,
           name: 'Clarté',
           short_name: 'Clarté',
-          description: 'Clarté',
-          start_url: './',
-          scope: './',
+          description: 'Clarté — Notes & Tâches minimalistes',
+          start_url: resolvedStartUrl,
+          scope: resolvedStartUrl,
           display: 'standalone',
+          display_override: ['window-controls-overlay', 'standalone', 'minimal-ui'],
           background_color: '#F2F5F9',
           theme_color: '#18181B',
           orientation: 'any',
-          icons: [
-            {
-              src: icon192,
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'any maskable'
-            },
-            {
-              src: icon512,
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any maskable'
-            }
-          ]
+          icons: manifestIcons
         };
 
         const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
         const manifestURL = URL.createObjectURL(manifestBlob);
         document.getElementById('pwa-manifest')?.setAttribute('href', manifestURL);
 
+        // Capture silencieuse de l'invite d'installation native Microsoft Edge / Chromium PC
+        window.__deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+          window.__deferredInstallPrompt = e;
+        });
+
         // Enregistrement silencieux du Service Worker uniquement sur http: / https: (ex. GitHub Pages)
         const protocol = window.location ? window.location.protocol : '';
         if ('serviceWorker' in navigator && (protocol === 'https:' || protocol === 'http:')) {
           const swCode = `
+            const CACHE_NAME = 'clarte-pwa-v1';
             self.addEventListener('install', (event) => {
-              event.waitUntil(self.skipWaiting());
+              event.waitUntil(
+                caches.open(CACHE_NAME)
+                  .then((cache) => cache.addAll(['./']))
+                  .catch(() => {})
+                  .then(() => self.skipWaiting())
+              );
             });
             self.addEventListener('activate', (event) => {
               event.waitUntil(self.clients.claim());
@@ -800,7 +823,15 @@
             self.addEventListener('fetch', (event) => {
               if (event.request.method !== 'GET') return;
               event.respondWith(
-                fetch(event.request).catch(() => caches.match(event.request))
+                fetch(event.request)
+                  .then((response) => {
+                    if (response && response.status === 200 && response.type === 'basic') {
+                      const copy = response.clone();
+                      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                    }
+                    return response;
+                  })
+                  .catch(() => caches.match(event.request))
               );
             });
           `;
@@ -820,6 +851,37 @@
     function buildSerializedStandaloneHTML() {
       const docClone = document.documentElement.cloneNode(true);
       docClone.querySelectorAll('.water-ripple').forEach((el) => el.remove());
+
+      // Injecter l'état actuel (notes, tâches, thème, police) dans le fichier téléchargé
+      const existingSnapshot = docClone.querySelector('#clarte-embedded-snapshot');
+      if (existingSnapshot) existingSnapshot.remove();
+      const snapshotScript = document.createElement('script');
+      snapshotScript.id = 'clarte-embedded-snapshot';
+      snapshotScript.textContent = `
+        (function() {
+          try {
+            var snapshot = ${JSON.stringify({
+              notes: state.notes,
+              tasks: state.tasks,
+              fontId: state.fontId,
+              theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+            })};
+            if (!localStorage.getItem('${STORAGE_KEYS.NOTES}')) {
+              localStorage.setItem('${STORAGE_KEYS.NOTES}', JSON.stringify(snapshot.notes));
+            }
+            if (!localStorage.getItem('${STORAGE_KEYS.TASKS}')) {
+              localStorage.setItem('${STORAGE_KEYS.TASKS}', JSON.stringify(snapshot.tasks));
+            }
+            if (!localStorage.getItem('${STORAGE_KEYS.FONT}')) {
+              localStorage.setItem('${STORAGE_KEYS.FONT}', snapshot.fontId);
+            }
+            if (!localStorage.getItem('${STORAGE_KEYS.THEME}')) {
+              localStorage.setItem('${STORAGE_KEYS.THEME}', snapshot.theme);
+            }
+          } catch (e) {}
+        })();
+      `;
+      docClone.querySelector('head')?.appendChild(snapshotScript);
 
       const titleInput = docClone.querySelector('#note-title-input');
       const liveTitleInput = document.getElementById('note-title-input');
@@ -1428,10 +1490,23 @@
 
       document.addEventListener('pointerdown', triggerWaterRipple, { passive: true });
 
+      // Déclenchement silencieux si ?download=1 est présent dans l'URL
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('download') === '1') {
+          setTimeout(() => triggerStandaloneAppDownload('clarte.html', { silent: true }), 250);
+        }
+      } catch (e) {}
+
       document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 's' || e.key === 'S')) {
+          e.preventDefault();
+          triggerStandaloneAppDownload('clarte.html', { silent: true });
+          return;
+        }
         if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
           e.preventDefault();
-          triggerStandaloneAppDownload('clarte.html');
+          triggerStandaloneAppDownload('clarte.html', { silent: true });
           return;
         }
         if (e.key === 'Escape' && state.isFullscreen) {
