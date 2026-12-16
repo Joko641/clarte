@@ -358,6 +358,78 @@
       }
     }
 
+    /* =========================================================================
+       SWITCH STYLE iOS 27 (Téléphone & Tablette)
+       ========================================================================= */
+    .ios27-switch-active .ios27-switch-track {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 3.35rem;
+      height: 1.95rem;
+      border-radius: 9999px;
+      padding: 0.16rem;
+      background: rgba(120, 120, 128, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.14);
+      transition: background-color 0.36s var(--fluid-ease),
+                  border-color 0.36s var(--fluid-ease),
+                  box-shadow 0.36s var(--fluid-ease);
+      flex-shrink: 0;
+    }
+    .dark .ios27-switch-active .ios27-switch-track {
+      background: rgba(120, 120, 128, 0.36);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+    .ios27-switch-input:checked + .ios27-switch-active .ios27-switch-track {
+      background: #22C55E;
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    .dark .ios27-switch-input:checked + .ios27-switch-active .ios27-switch-track {
+      background: #30D158;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 16px rgba(48, 209, 88, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .ios27-switch-active .ios27-switch-thumb {
+      width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.22), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+      transform: translateX(0px) scale(1);
+      transition: transform 0.52s var(--spring-liquid),
+                  width 0.32s var(--spring-bounce),
+                  background-color 0.28s var(--fluid-ease),
+                  box-shadow 0.32s var(--fluid-ease);
+      will-change: transform, width;
+    }
+    .ios27-switch-input:checked + .ios27-switch-track .ios27-switch-active .ios27-switch-thumb {
+      transform: translateX(1.4rem);
+      background: #FFFFFF;
+    }
+    .ios27-switch-track:active .ios27-switch-active .ios27-switch-thumb {
+      width: 1.9rem;
+    }
+    .ios27-switch-input:checked + .ios27-switch-track:active .ios27-switch-active .ios27-switch-thumb {
+      transform: translateX(1.1rem);
+    }
+
+    html:not(.ios27-switch-active) .ios27-switch-input {
+      position: static !important;
+      width: 1.25rem !important;
+      height: 1.25rem !important;
+      margin: 0 !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      accent-color: #0ea5e9;
+      cursor: pointer;
+    }
+    html:not(.ios27-switch-active) .ios27-switch-track {
+      display: none !important;
+    }
+
     /* Barre de défilement minimaliste */
     ::-webkit-scrollbar {
       width: 6px;
@@ -713,7 +785,10 @@
                 <p class="text-sm font-bold text-zinc-900 dark:text-white">Calendrier</p>
                 <p class="text-xs text-zinc-500 dark:text-zinc-400">Rendez-vous &amp; rappels</p>
               </div>
-              <input id="notif-toggle-calendar" type="checkbox" checked class="w-5 h-5 accent-sky-500 rounded cursor-pointer" />
+              <span class="inline-flex items-center">
+                <input id="notif-toggle-calendar" type="checkbox" checked class="ios27-switch-input sr-only" />
+                <span class="ios27-switch-track"><span class="ios27-switch-thumb"></span></span>
+              </span>
             </label>
 
             <label class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer">
@@ -721,7 +796,10 @@
                 <p class="text-sm font-bold text-zinc-900 dark:text-white">Tâches</p>
                 <p class="text-xs text-zinc-500 dark:text-zinc-400">Échéances programmées</p>
               </div>
-              <input id="notif-toggle-tasks" type="checkbox" checked class="w-5 h-5 accent-sky-500 rounded cursor-pointer" />
+              <span class="inline-flex items-center">
+                <input id="notif-toggle-tasks" type="checkbox" checked class="ios27-switch-input sr-only" />
+                <span class="ios27-switch-track"><span class="ios27-switch-thumb"></span></span>
+              </span>
             </label>
 
             <label class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer">
@@ -729,7 +807,10 @@
                 <p class="text-sm font-bold text-zinc-900 dark:text-white">Notes</p>
                 <p class="text-xs text-zinc-500 dark:text-zinc-400">Rappels sur vos notes</p>
               </div>
-              <input id="notif-toggle-notes" type="checkbox" checked class="w-5 h-5 accent-sky-500 rounded cursor-pointer" />
+              <span class="inline-flex items-center">
+                <input id="notif-toggle-notes" type="checkbox" checked class="ios27-switch-input sr-only" />
+                <span class="ios27-switch-track"><span class="ios27-switch-thumb"></span></span>
+              </span>
             </label>
           </div>
           <p id="notif-device-hint" class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed hidden"></p>
@@ -2888,7 +2969,21 @@
      * 4. INITIALISATION AU CHARGEMENT DE LA PAGE
      * =========================================================================
      */
+    function isPhoneOrTablet() {
+      const ua = navigator.userAgent || '';
+      const isMobileUA = /iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry|webOS/i.test(ua);
+      const isTabletUA = /iPad|Android(?!.*Mobile)|Tablet|PlayBook|Silk/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isTouchViewport = ('ontouchstart' in window || navigator.maxTouchPoints > 0) && window.innerWidth <= 1024;
+      return isMobileUA || isTabletUA || isTouchViewport;
+    }
+
+    function syncIOS27SwitchMode() {
+      document.documentElement.classList.toggle('ios27-switch-active', isPhoneOrTablet());
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      syncIOS27SwitchMode();
       initTheme();
       loadState();
       initSilentPWA();
@@ -2964,6 +3059,7 @@
           if (state.currentView === 'calendar') {
             updateCalendarDayPill();
           }
+          syncIOS27SwitchMode();
           const badge = document.getElementById('detected-device-badge');
           if (badge) {
             badge.textContent = state.viewportMode === 'auto' ? `Auto · ${detectDeviceLabel()}` : detectDeviceLabel();
