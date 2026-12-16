@@ -701,7 +701,7 @@
         <div class="glass-panel rounded-3xl p-5 sm:p-8 space-y-6">
           <div>
             <h2 class="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white">Icône &amp; Logo de l’application</h2>
-            <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">Personnalisez le logo dans l’application, l’onglet du navigateur et l’écran d’accueil.</p>
+            <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">Personnalisez le logo dans l’application, l’onglet du navigateur, l’écran d’accueil et le fichier téléchargé sur PC.</p>
           </div>
 
           <div id="logo-options-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4">
@@ -1242,6 +1242,40 @@
 
     let currentManifestObjectURL = null;
 
+    function generateAppIconICODataURL(logoId = 'default') {
+      try {
+        const png32Url = generateAppIconDataURL(32, logoId, false);
+        if (!png32Url || !png32Url.startsWith('data:image/png;base64,')) return '';
+        const b64 = png32Url.split(',')[1];
+        const bin = atob(b64);
+        const pngLen = bin.length;
+        const icoBuf = new Uint8Array(6 + 16 + pngLen);
+        // ICONDIR header: reserved (0), type (1 = ICO), count (1)
+        icoBuf[2] = 1;
+        icoBuf[4] = 1;
+        // ICONDIRENTRY: width=32, height=32, colorCount=0, reserved=0, planes=1, bitCount=32, bytesInRes, imageOffset=22
+        icoBuf[6] = 32;
+        icoBuf[7] = 32;
+        icoBuf[10] = 1;
+        icoBuf[12] = 32;
+        icoBuf[14] = pngLen & 0xff;
+        icoBuf[15] = (pngLen >> 8) & 0xff;
+        icoBuf[16] = (pngLen >> 16) & 0xff;
+        icoBuf[17] = (pngLen >> 24) & 0xff;
+        icoBuf[18] = 22;
+        for (let i = 0; i < pngLen; i++) {
+          icoBuf[22 + i] = bin.charCodeAt(i);
+        }
+        let binaryStr = '';
+        for (let i = 0; i < icoBuf.length; i++) {
+          binaryStr += String.fromCharCode(icoBuf[i]);
+        }
+        return 'data:image/x-icon;base64,' + btoa(binaryStr);
+      } catch (e) {
+        return '';
+      }
+    }
+
     function updateDynamicPWAAndFavicons(logoId = 'default') {
       try {
         const cfg = LOGO_THEMES[logoId] || LOGO_THEMES.default;
@@ -1250,17 +1284,20 @@
         const icon192Mask = generateAppIconDataURL(192, logoId, true);
         const icon512 = generateAppIconDataURL(512, logoId, false);
         const icon512Mask = generateAppIconDataURL(512, logoId, true);
+        const icoDataUrl = generateAppIconICODataURL(logoId);
 
         const svgFull = buildFullLogoSVGString(logoId, true);
         const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgFull);
 
-        // 1. Mise à jour immédiate de l'icône d'onglet navigateur (favicon SVG + PNG)
+        // 1. Mise à jour immédiate de l'icône d'onglet navigateur (favicon SVG + PNG + ICO pour fichier local PC)
         const favSvg = document.getElementById('dynamic-favicon-svg');
         if (favSvg) favSvg.setAttribute('href', svgDataUrl);
 
         if (icon192) {
           document.getElementById('dynamic-favicon-png')?.setAttribute('href', icon192);
-          document.getElementById('shortcut-icon')?.setAttribute('href', icon192);
+        }
+        if (icoDataUrl || icon192) {
+          document.getElementById('shortcut-icon')?.setAttribute('href', icoDataUrl || icon192);
         }
 
         // 2. Mise à jour des icônes d'écran d'accueil iOS / iPadOS (Apple Touch Icon)
@@ -1396,8 +1433,35 @@
     }
 
     function buildSerializedStandaloneHTML() {
+      // S'assurer que les icônes, favicons et le logo courant sont parfaitement à jour avant sérialisation
+      updateDynamicPWAAndFavicons(state.logoId || 'default');
+
       const docClone = document.documentElement.cloneNode(true);
       docClone.querySelectorAll('.water-ripple').forEach((el) => el.remove());
+
+      // Remplacer l'URL blob temporaire du manifeste par un data: URL autonome qui fonctionne hors-ligne sur PC
+      try {
+        const cfg = LOGO_THEMES[state.logoId] || LOGO_THEMES.default;
+        const icon192 = generateAppIconDataURL(192, state.logoId, false);
+        const icon512 = generateAppIconDataURL(512, state.logoId, false);
+        const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buildFullLogoSVGString(state.logoId, true));
+        const standaloneManifest = {
+          name: 'Clarté',
+          short_name: 'Clarté',
+          description: 'Clarté — Notes & Tâches minimalistes',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#F2F5F9',
+          theme_color: cfg.themeColor,
+          icons: [
+            ...(icon192 ? [{ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' }] : []),
+            ...(icon512 ? [{ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] : []),
+            { src: svgDataUrl, sizes: 'any', type: 'image/svg+xml', purpose: 'any' }
+          ]
+        };
+        const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(standaloneManifest));
+        docClone.querySelector('#pwa-manifest')?.setAttribute('href', manifestDataUrl);
+      } catch (e) {}
 
       // Injecter l'état actuel (notes, tâches, thème, police) dans le fichier téléchargé
       const existingSnapshot = docClone.querySelector('#clarte-embedded-snapshot');
@@ -1427,7 +1491,7 @@
             if (!localStorage.getItem('${STORAGE_KEYS.FONT}')) {
               localStorage.setItem('${STORAGE_KEYS.FONT}', snapshot.fontId);
             }
-            if (!localStorage.getItem('${STORAGE_KEYS.LOGO}') && snapshot.logoId) {
+            if (snapshot.logoId) {
               localStorage.setItem('${STORAGE_KEYS.LOGO}', snapshot.logoId);
             }
             if (!localStorage.getItem('${STORAGE_KEYS.THEME}')) {
