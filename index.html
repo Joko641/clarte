@@ -359,7 +359,7 @@
     }
 
     /* =========================================================================
-       SWITCH STYLE iOS 27 (Téléphone & Tablette)
+       SWITCH STYLE iOS 27 (iPhone/iPad goutte d'eau & Samsung/autres téléphones)
        ========================================================================= */
     .ios27-switch-active .ios27-switch-track {
       position: relative;
@@ -382,12 +382,12 @@
       border-color: rgba(255, 255, 255, 0.14);
       box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
     }
-    .ios27-switch-input:checked + .ios27-switch-active .ios27-switch-track {
+    .ios27-switch-active .ios27-switch-input:checked + .ios27-switch-track {
       background: #22C55E;
       border-color: rgba(255, 255, 255, 0.65);
       box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
     }
-    .dark .ios27-switch-input:checked + .ios27-switch-active .ios27-switch-track {
+    .dark .ios27-switch-active .ios27-switch-input:checked + .ios27-switch-track {
       background: #30D158;
       border-color: rgba(255, 255, 255, 0.35);
       box-shadow: 0 4px 16px rgba(48, 209, 88, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4);
@@ -405,15 +405,48 @@
                   box-shadow 0.32s var(--fluid-ease);
       will-change: transform, width;
     }
-    .ios27-switch-input:checked + .ios27-switch-track .ios27-switch-active .ios27-switch-thumb {
+    .ios27-switch-active .ios27-switch-input:checked + .ios27-switch-track .ios27-switch-thumb {
       transform: translateX(1.4rem);
       background: #FFFFFF;
     }
-    .ios27-switch-track:active .ios27-switch-active .ios27-switch-thumb {
+    .ios27-switch-active .ios27-switch-track:active .ios27-switch-thumb {
       width: 1.9rem;
     }
-    .ios27-switch-input:checked + .ios27-switch-track:active .ios27-switch-active .ios27-switch-thumb {
+    .ios27-switch-active .ios27-switch-input:checked + .ios27-switch-track:active .ios27-switch-thumb {
       transform: translateX(1.1rem);
+    }
+
+    /* Effet goutte d'eau liquide renforcé sur iPhone / iPad (iOS 27) */
+    .device-apple.ios27-switch-active .ios27-switch-track {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.32), rgba(120, 120, 128, 0.22));
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .device-apple.ios27-switch-active .ios27-switch-input:checked + .ios27-switch-track {
+      background: linear-gradient(135deg, #34D399, #16A34A);
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.42), inset 0 2px 3px rgba(255, 255, 255, 0.65);
+    }
+    .device-apple.ios27-switch-active .ios27-switch-thumb {
+      background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #F0F9FF 68%, #E0F2FE 100%);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.24), inset 0 1px 2px rgba(255, 255, 255, 0.95);
+    }
+    .device-apple.ios27-switch-active .ios27-switch-track:active .ios27-switch-thumb {
+      width: 1.98rem;
+      border-radius: 9999px;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.34), inset 0 1px 3px rgba(255, 255, 255, 1);
+    }
+
+    /* Adaptation sur Samsung & autres téléphones / tablettes */
+    .device-other-mobile.ios27-switch-active .ios27-switch-track {
+      background: rgba(100, 116, 139, 0.28);
+      border-color: rgba(255, 255, 255, 0.48);
+    }
+    .device-other-mobile.ios27-switch-active .ios27-switch-input:checked + .ios27-switch-track {
+      background: #0EA5E9;
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
 
     html:not(.ios27-switch-active) .ios27-switch-input {
@@ -2969,17 +3002,33 @@
      * 4. INITIALISATION AU CHARGEMENT DE LA PAGE
      * =========================================================================
      */
-    function isPhoneOrTablet() {
+    function getMobileDeviceKind() {
       const ua = navigator.userAgent || '';
-      const isMobileUA = /iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry|webOS/i.test(ua);
-      const isTabletUA = /iPad|Android(?!.*Mobile)|Tablet|PlayBook|Silk/i.test(ua) ||
+      const isAppleMobile = /iPhone|iPod|iPad/i.test(ua) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isAppleMobile) {
+        return 'apple';
+      }
+      const isSamsung = /Samsung|SM-|GT-|SCH-|SGH-|Galaxy/i.test(ua);
+      const isAndroid = /Android/i.test(ua);
+      const isOtherMobileUA = /Windows Phone|BlackBerry|webOS|Tablet|PlayBook|Silk|Mobile/i.test(ua);
       const isTouchViewport = ('ontouchstart' in window || navigator.maxTouchPoints > 0) && window.innerWidth <= 1024;
-      return isMobileUA || isTabletUA || isTouchViewport;
+      if (isSamsung || isAndroid || isOtherMobileUA || isTouchViewport) {
+        return 'other-mobile';
+      }
+      return 'desktop';
+    }
+
+    function isPhoneOrTablet() {
+      return getMobileDeviceKind() !== 'desktop';
     }
 
     function syncIOS27SwitchMode() {
-      document.documentElement.classList.toggle('ios27-switch-active', isPhoneOrTablet());
+      const kind = getMobileDeviceKind();
+      const root = document.documentElement;
+      root.classList.toggle('ios27-switch-active', kind !== 'desktop');
+      root.classList.toggle('device-apple', kind === 'apple');
+      root.classList.toggle('device-other-mobile', kind === 'other-mobile');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
