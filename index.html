@@ -2,7 +2,7 @@
 <html lang="fr" class="antialiased">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Clarté</title>
   <meta name="description" content="Clarté" />
   <meta name="theme-color" content="#18181B" />
@@ -321,6 +321,9 @@
       max-width: 100vw;
       overflow-x: hidden;
       padding-top: env(safe-area-inset-top, 0px);
+      touch-action: pan-x pan-y;
+      -ms-touch-action: pan-x pan-y;
+      overscroll-behavior: none;
     }
 
     #mobile-bottom-nav {
@@ -2912,7 +2915,39 @@
         }
       } catch (e) {}
 
+      // Bloquer le zoom clavier (Ctrl/Cmd + +, -, =, 0), molette (Ctrl/Cmd + wheel) et pincement tactile
+      document.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
+        document.addEventListener(evtName, (e) => {
+          e.preventDefault();
+        }, { passive: false });
+      });
+
+      let lastTouchEndTime = 0;
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTouchEndTime <= 300) {
+          e.preventDefault();
+        }
+        lastTouchEndTime = now;
+      }, { passive: false });
+
       document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) {
+          e.preventDefault();
+          return;
+        }
         if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 's' || e.key === 'S')) {
           e.preventDefault();
           triggerStandaloneAppDownload('clarte.html', { silent: true });
