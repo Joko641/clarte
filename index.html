@@ -320,10 +320,10 @@
       min-height: 100dvh;
       max-width: 100vw;
       overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding-top: env(safe-area-inset-top, 0px);
-      touch-action: pan-x pan-y;
-      -ms-touch-action: pan-x pan-y;
-      overscroll-behavior: none;
+      touch-action: pan-y;
     }
 
     #mobile-bottom-nav {
@@ -2928,19 +2928,10 @@
         }, { passive: false });
       });
 
-      let lastTouchEndTime = 0;
       document.addEventListener('touchstart', (e) => {
         if (e.touches && e.touches.length > 1) {
           e.preventDefault();
         }
-      }, { passive: false });
-
-      document.addEventListener('touchend', (e) => {
-        const now = Date.now();
-        if (now - lastTouchEndTime <= 300) {
-          e.preventDefault();
-        }
-        lastTouchEndTime = now;
       }, { passive: false });
 
       document.addEventListener('keydown', (e) => {
