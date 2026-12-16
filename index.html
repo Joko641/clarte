@@ -276,6 +276,43 @@
       pointer-events: none;
     }
 
+    /* Animation de switch élastique pour les vues (notamment Paramètres) */
+    .view-switch-enter {
+      animation: viewSwitchAnim 0.48s var(--spring-liquid) forwards;
+    }
+    @keyframes viewSwitchAnim {
+      0% {
+        opacity: 0;
+        transform: translateX(14px) scale(0.975);
+        filter: blur(4px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    /* Animation fluide pour les chiffres et compteurs */
+    .number-flip {
+      display: inline-block;
+      animation: numberFlipAnim 0.42s var(--spring-bounce) forwards;
+    }
+    @keyframes numberFlipAnim {
+      0% {
+        opacity: 0.25;
+        transform: translateY(6px) scale(0.82);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(-1.5px) scale(1.08);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
     /* Barre de défilement minimaliste */
     ::-webkit-scrollbar {
       width: 6px;
@@ -341,6 +378,14 @@
               Tâches
             </span>
             <span id="badge-tasks-desktop" class="text-xs px-2.5 py-0.5 rounded-full bg-white/70 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 font-semibold transition-colors">0</span>
+          </button>
+
+          <button type="button" data-nav="calendar" class="nav-btn btn-fluid relative z-10 w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5 opacity-85" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
+              Calendrier
+            </span>
+            <span id="badge-calendar-desktop" class="text-xs px-2.5 py-0.5 rounded-full bg-white/70 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 font-semibold transition-colors">0</span>
           </button>
         </div>
 
@@ -653,6 +698,92 @@
         </div>
       </section>
 
+      <!-- =================================================================
+           VUE 4 : CALENDRIER (Très lisible & très épuré)
+           ================================================================= -->
+      <section id="view-calendar" class="hidden fade-in space-y-5 max-w-5xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+
+          <!-- Grille mensuelle épurée (7 colonnes) -->
+          <div class="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h2 id="calendar-month-label" class="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white capitalize"></h2>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button
+                  id="cal-today-btn"
+                  type="button"
+                  class="btn-fluid px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-200 bg-white/70 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15"
+                >
+                  Aujourd’hui
+                </button>
+                <button
+                  id="cal-prev-btn"
+                  type="button"
+                  aria-label="Mois précédent"
+                  class="btn-fluid w-9 h-9 rounded-xl flex items-center justify-center text-zinc-700 dark:text-zinc-200 bg-white/70 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+                </button>
+                <button
+                  id="cal-next-btn"
+                  type="button"
+                  aria-label="Mois suivant"
+                  class="btn-fluid w-9 h-9 rounded-xl flex items-center justify-center text-zinc-700 dark:text-zinc-200 bg-white/70 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- En-têtes des jours de la semaine -->
+            <div class="grid grid-cols-7 text-center text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 pb-1">
+              <span>Lun</span>
+              <span>Mar</span>
+              <span>Mer</span>
+              <span>Jeu</span>
+              <span>Ven</span>
+              <span>Sam</span>
+              <span>Dim</span>
+            </div>
+
+            <!-- Cases des jours avec pilule liquide glissante derrière le nombre sélectionné -->
+            <div id="calendar-days-wrapper" class="relative">
+              <div id="calendar-day-pill" class="liquid-pill absolute top-0 left-0 rounded-2xl bg-zinc-900 dark:bg-white shadow-sm pointer-events-none opacity-0" style="transform: translate3d(0px, 0px, 0); width: 44px; height: 44px;"></div>
+              <div id="calendar-days-grid" class="relative z-10 grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Panneau du jour sélectionné + Ajout simple d'événement -->
+          <div id="calendar-day-panel" class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div class="border-b border-zinc-200/50 dark:border-white/10 pb-4">
+              <p class="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Jour sélectionné</p>
+              <h3 id="calendar-selected-date-label" class="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white mt-0.5 capitalize"></h3>
+            </div>
+
+            <form id="calendar-event-form" class="flex gap-2">
+              <input
+                id="calendar-event-input"
+                type="text"
+                placeholder="Ajouter un repère ou rendez-vous..."
+                class="flex-1 px-3.5 py-2.5 rounded-2xl bg-white/70 dark:bg-white/5 border border-zinc-200/60 dark:border-white/10 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-sky-500/25"
+              />
+              <button
+                type="submit"
+                aria-label="Ajouter au calendrier"
+                class="btn-fluid px-4 py-2.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-900 dark:bg-white/95 dark:hover:bg-white text-white dark:text-zinc-900 text-sm font-semibold shadow-sm shrink-0"
+              >
+                Ajouter
+              </button>
+            </form>
+
+            <div id="calendar-day-events" class="space-y-2.5 min-h-[10rem]"></div>
+          </div>
+
+        </div>
+      </section>
+
     </div>
   </main>
 
@@ -661,22 +792,27 @@
        ===================================================================== -->
   <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-3 inset-x-3 z-30 glass-panel rounded-2xl p-1.5" aria-label="Navigation mobile">
     <div class="relative flex items-center" id="mobile-nav-container">
-      <!-- Pilule liquide mobile glissante sur 3 onglets -->
-      <div id="mobile-nav-pill" class="liquid-pill absolute top-0 bottom-0 left-0 w-1/3 rounded-xl bg-zinc-900/90 dark:bg-white/95 shadow-xs pointer-events-none" style="transform: translateX(0%);"></div>
+      <!-- Pilule liquide mobile glissante sur 4 onglets -->
+      <div id="mobile-nav-pill" class="liquid-pill absolute top-0 bottom-0 left-0 w-1/4 rounded-xl bg-zinc-900/90 dark:bg-white/95 shadow-xs pointer-events-none" style="transform: translateX(0%);"></div>
 
-      <button type="button" data-nav="notes" class="nav-btn-mobile btn-fluid relative z-10 flex-1 py-2 px-2 rounded-xl flex flex-col items-center gap-1 text-white dark:text-zinc-900 font-medium">
+      <button type="button" data-nav="notes" class="nav-btn-mobile btn-fluid relative z-10 flex-1 py-2 px-1.5 rounded-xl flex flex-col items-center gap-1 text-white dark:text-zinc-900 font-medium">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
-        <span class="text-[11px]">Notes</span>
+        <span class="text-[10px]">Notes</span>
       </button>
 
-      <button type="button" data-nav="tasks" class="nav-btn-mobile btn-fluid relative z-10 flex-1 py-2 px-2 rounded-xl flex flex-col items-center gap-1 text-zinc-600 dark:text-zinc-400 font-medium">
+      <button type="button" data-nav="tasks" class="nav-btn-mobile btn-fluid relative z-10 flex-1 py-2 px-1.5 rounded-xl flex flex-col items-center gap-1 text-zinc-600 dark:text-zinc-400 font-medium">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
-        <span class="text-[11px]">Tâches</span>
+        <span class="text-[10px]">Tâches</span>
       </button>
 
-      <button type="button" data-nav="settings" class="nav-btn-mobile btn-fluid relative z-10 flex-1 py-2 px-2 rounded-xl flex flex-col items-center gap-1 text-zinc-600 dark:text-zinc-400 font-medium">
+      <button type="button" data-nav="calendar" class="nav-btn-mobile btn-fluid relative z-10 flex-1 py-2 px-1.5 rounded-xl flex flex-col items-center gap-1 text-zinc-600 dark:text-zinc-400 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
+        <span class="text-[10px]">Calendrier</span>
+      </button>
+
+      <button type="button" data-nav="settings" class="nav-btn-mobile btn-fluid relative z-10 flex-1 py-2 px-1.5 rounded-xl flex flex-col items-center gap-1 text-zinc-600 dark:text-zinc-400 font-medium">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
-        <span class="text-[11px]">Paramètres</span>
+        <span class="text-[10px]">Paramètres</span>
       </button>
     </div>
   </nav>
@@ -863,6 +999,7 @@
             var snapshot = ${JSON.stringify({
               notes: state.notes,
               tasks: state.tasks,
+              events: state.events,
               fontId: state.fontId,
               theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light'
             })};
@@ -871,6 +1008,9 @@
             }
             if (!localStorage.getItem('${STORAGE_KEYS.TASKS}')) {
               localStorage.setItem('${STORAGE_KEYS.TASKS}', JSON.stringify(snapshot.tasks));
+            }
+            if (!localStorage.getItem('${STORAGE_KEYS.EVENTS}')) {
+              localStorage.setItem('${STORAGE_KEYS.EVENTS}', JSON.stringify(snapshot.events));
             }
             if (!localStorage.getItem('${STORAGE_KEYS.FONT}')) {
               localStorage.setItem('${STORAGE_KEYS.FONT}', snapshot.fontId);
@@ -957,6 +1097,7 @@
     const STORAGE_KEYS = {
       NOTES: 'clarte_pwa_notes_v2',
       TASKS: 'clarte_pwa_tasks_v2',
+      EVENTS: 'clarte_pwa_events_v1',
       THEME: 'clarte_pwa_theme_v2',
       FONT: 'clarte_pwa_font_v2'
     };
@@ -980,15 +1121,25 @@
       }
     };
 
+    function toISODateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
     const state = {
       notes: [],
       tasks: [],
+      events: [],
       activeNoteId: null,
       currentView: 'notes',
       searchQuery: '',
       taskFilter: 'all',
       fontId: 'modern',
-      isFullscreen: false
+      isFullscreen: false,
+      calendarMonthDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+      selectedDateKey: toISODateKey(new Date())
     };
 
     function initTheme() {
@@ -1108,10 +1259,26 @@
           ];
           saveTasks();
         }
+
+        const rawEvents = localStorage.getItem(STORAGE_KEYS.EVENTS);
+        if (rawEvents) {
+          state.events = JSON.parse(rawEvents);
+        } else {
+          state.events = [];
+          saveEvents();
+        }
       } catch (e) {
         state.notes = [];
         state.tasks = [];
+        state.events = [];
       }
+    }
+
+    function saveEvents() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(state.events));
+      } catch (e) {}
+      updateBadges();
     }
 
     function saveNotes() {
@@ -1178,10 +1345,11 @@
      */
     function switchView(viewName) {
       state.currentView = viewName;
-      const views = ['notes', 'tasks', 'settings'];
+      const views = ['notes', 'tasks', 'calendar', 'settings'];
       const titles = {
         notes: 'Notes',
         tasks: 'Tâches',
+        calendar: 'Calendrier',
         settings: 'Paramètres'
       };
 
@@ -1190,9 +1358,9 @@
         if (!el) return;
         if (v === viewName) {
           el.classList.remove('hidden');
-          el.classList.remove('fade-in');
+          el.classList.remove('fade-in', 'view-switch-enter');
           void el.offsetWidth;
-          el.classList.add('fade-in');
+          el.classList.add(v === 'settings' ? 'view-switch-enter' : 'fade-in');
         } else {
           el.classList.add('hidden');
         }
@@ -1233,9 +1401,13 @@
 
       const mobilePill = document.getElementById('mobile-nav-pill');
       if (mobilePill) {
-        const indexMap = { notes: 0, tasks: 1, settings: 2 };
+        const indexMap = { notes: 0, tasks: 1, calendar: 2, settings: 3 };
         const idx = indexMap[viewName] ?? 0;
         mobilePill.style.transform = `translateX(${idx * 100}%)`;
+      }
+
+      if (viewName === 'calendar') {
+        requestAnimationFrame(() => renderCalendar());
       }
 
       document.querySelectorAll('.nav-btn-mobile').forEach((btn) => {
@@ -1269,11 +1441,24 @@
       });
     }
 
+    function setAnimatedNumber(el, nextValue) {
+      if (!el) return;
+      const formatted = String(nextValue);
+      if (el.textContent !== formatted) {
+        el.textContent = formatted;
+        el.classList.remove('number-flip');
+        void el.offsetWidth;
+        el.classList.add('number-flip');
+      }
+    }
+
     function updateBadges() {
       const notesBadge = document.getElementById('badge-notes-desktop');
       const tasksBadge = document.getElementById('badge-tasks-desktop');
-      if (notesBadge) notesBadge.textContent = state.notes.length;
-      if (tasksBadge) tasksBadge.textContent = state.tasks.filter((t) => !t.done).length;
+      const calBadge = document.getElementById('badge-calendar-desktop');
+      setAnimatedNumber(notesBadge, state.notes.length);
+      setAnimatedNumber(tasksBadge, state.tasks.filter((t) => !t.done).length);
+      setAnimatedNumber(calBadge, state.events.length);
     }
 
     function formatNowLabel() {
@@ -1291,7 +1476,7 @@
       const combined = `${title} ${body}`.trim();
       const words = combined ? combined.split(/\s+/).length : 0;
       const chars = body.length;
-      statsEl.textContent = `${words} mot${words > 1 ? 's' : ''} · ${chars} caractère${chars > 1 ? 's' : ''}`;
+      setAnimatedNumber(statsEl, `${words} mot${words > 1 ? 's' : ''} · ${chars} caractère${chars > 1 ? 's' : ''}`);
     }
 
     function loadNoteIntoEditor(noteId) {
@@ -1473,6 +1658,197 @@
       }
     };
 
+    function renderCalendar() {
+      const monthLabelEl = document.getElementById('calendar-month-label');
+      const daysGridEl = document.getElementById('calendar-days-grid');
+      const selectedDateLabelEl = document.getElementById('calendar-selected-date-label');
+      const eventsContainerEl = document.getElementById('calendar-day-events');
+      if (!monthLabelEl || !daysGridEl) return;
+
+      const year = state.calendarMonthDate.getFullYear();
+      const month = state.calendarMonthDate.getMonth();
+      const nextMonthText = new Date(year, month, 1).toLocaleDateString('fr-FR', {
+        month: 'long',
+        year: 'numeric'
+      });
+      if (monthLabelEl.textContent !== nextMonthText) {
+        monthLabelEl.textContent = nextMonthText;
+        monthLabelEl.classList.remove('number-flip');
+        void monthLabelEl.offsetWidth;
+        monthLabelEl.classList.add('number-flip');
+      }
+
+      const firstDayOfMonth = new Date(year, month, 1);
+      const startWeekday = (firstDayOfMonth.getDay() + 6) % 7; // Lundi = 0
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+      const todayKey = toISODateKey(new Date());
+      const eventCountByDate = {};
+      state.events.forEach((ev) => {
+        if (ev && ev.date) {
+          eventCountByDate[ev.date] = (eventCountByDate[ev.date] || 0) + 1;
+        }
+      });
+
+      const cells = [];
+
+      // Jours du mois précédent (discrets)
+      for (let i = startWeekday - 1; i >= 0; i--) {
+        const dayNum = daysInPrevMonth - i;
+        const prevDate = new Date(year, month - 1, dayNum);
+        const key = toISODateKey(prevDate);
+        cells.push(`
+          <button
+            type="button"
+            onclick="selectCalendarDate('${key}', true)"
+            class="h-11 sm:h-12 rounded-2xl flex flex-col items-center justify-center text-xs sm:text-sm text-zinc-300 dark:text-zinc-600 hover:bg-white/40 dark:hover:bg-white/5 transition-colors"
+          >
+            <span>${dayNum}</span>
+          </button>
+        `);
+      }
+
+      // Jours du mois courant
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(year, month, d);
+        const key = toISODateKey(dateObj);
+        const isSelected = key === state.selectedDateKey;
+        const isToday = key === todayKey;
+        const hasEvents = Boolean(eventCountByDate[key]);
+
+        let cellClasses = 'cal-day-cell h-11 sm:h-12 rounded-2xl flex flex-col items-center justify-center relative text-xs sm:text-sm font-medium transition-colors duration-300 ';
+        if (isSelected) {
+          cellClasses += 'text-white dark:text-zinc-900 font-bold';
+        } else if (isToday) {
+          cellClasses += 'ring-2 ring-sky-500/70 text-sky-700 dark:text-sky-300 bg-sky-500/10 hover:bg-sky-500/15';
+        } else {
+          cellClasses += 'text-zinc-800 dark:text-zinc-200 hover:bg-white/60 dark:hover:bg-white/10';
+        }
+
+        const dotClasses = isSelected
+          ? 'bg-sky-400 dark:bg-sky-600'
+          : 'bg-sky-500 dark:bg-sky-400';
+
+        cells.push(`
+          <button
+            type="button"
+            data-cal-date="${key}"
+            onclick="selectCalendarDate('${key}', false)"
+            class="${cellClasses}"
+          >
+            <span>${d}</span>
+            ${hasEvents ? `<span class="w-1.5 h-1.5 rounded-full mt-0.5 ${dotClasses}"></span>` : '<span class="w-1.5 h-1.5 mt-0.5"></span>'}
+          </button>
+        `);
+      }
+
+      // Compléter jusqu'à 35 ou 42 cases pour garder une grille alignée
+      const totalCells = cells.length <= 35 ? 35 : 42;
+      let nextDay = 1;
+      while (cells.length < totalCells) {
+        const nextDate = new Date(year, month + 1, nextDay);
+        const key = toISODateKey(nextDate);
+        cells.push(`
+          <button
+            type="button"
+            onclick="selectCalendarDate('${key}', true)"
+            class="h-11 sm:h-12 rounded-2xl flex flex-col items-center justify-center text-xs sm:text-sm text-zinc-300 dark:text-zinc-600 hover:bg-white/40 dark:hover:bg-white/5 transition-colors"
+          >
+            <span>${nextDay}</span>
+          </button>
+        `);
+        nextDay++;
+      }
+
+      daysGridEl.innerHTML = cells.join('');
+      requestAnimationFrame(() => updateCalendarDayPill());
+
+      if (selectedDateLabelEl) {
+        const parts = state.selectedDateKey.split('-').map(Number);
+        const selDateObj = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+        selectedDateLabelEl.textContent = selDateObj.toLocaleDateString('fr-FR', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+
+      if (eventsContainerEl) {
+        const dayEvents = state.events.filter((ev) => ev.date === state.selectedDateKey);
+        if (dayEvents.length === 0) {
+          eventsContainerEl.innerHTML = `
+            <div class="py-8 text-center">
+              <p class="text-sm text-zinc-400 dark:text-zinc-500">Aucun repère pour cette journée.</p>
+            </div>
+          `;
+        } else {
+          eventsContainerEl.innerHTML = dayEvents
+            .map((ev) => `
+              <div id="cal-ev-${ev.id}" class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white/60 dark:bg-white/5 border border-zinc-200/50 dark:border-white/10 fade-in">
+                <span class="text-sm text-zinc-800 dark:text-zinc-100 break-words flex-1">${escapeHTML(ev.text)}</span>
+                <button
+                  type="button"
+                  onclick="deleteCalendarEvent('${ev.id}')"
+                  aria-label="Supprimer cet élément"
+                  class="btn-fluid p-1.5 rounded-xl text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 shrink-0"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                </button>
+              </div>
+            `)
+            .join('');
+        }
+      }
+    }
+
+    function updateCalendarDayPill() {
+      const pill = document.getElementById('calendar-day-pill');
+      const grid = document.getElementById('calendar-days-grid');
+      if (!pill || !grid) return;
+      const activeCell = grid.querySelector(`[data-cal-date="${state.selectedDateKey}"]`);
+      if (!activeCell || activeCell.offsetWidth === 0) {
+        pill.style.opacity = '0';
+        return;
+      }
+      pill.style.opacity = '1';
+      pill.style.width = `${activeCell.offsetWidth}px`;
+      pill.style.height = `${activeCell.offsetHeight}px`;
+      pill.style.transform = `translate3d(${activeCell.offsetLeft}px, ${activeCell.offsetTop}px, 0)`;
+    }
+
+    window.selectCalendarDate = function (dateKey, jumpMonth = false) {
+      state.selectedDateKey = dateKey;
+      if (jumpMonth) {
+        const parts = dateKey.split('-').map(Number);
+        state.calendarMonthDate = new Date(parts[0], (parts[1] || 1) - 1, 1);
+      }
+      renderCalendar();
+
+      const dayPanel = document.getElementById('calendar-day-panel');
+      if (dayPanel) {
+        dayPanel.classList.remove('fade-in', 'view-switch-enter');
+        void dayPanel.offsetWidth;
+        dayPanel.classList.add('fade-in');
+      }
+    };
+
+    window.deleteCalendarEvent = function (id) {
+      const el = document.getElementById(`cal-ev-${id}`);
+      const performDelete = () => {
+        state.events = state.events.filter((ev) => ev.id !== id);
+        saveEvents();
+        renderCalendar();
+      };
+      if (el) {
+        el.classList.add('liquid-exit');
+        setTimeout(performDelete, 220);
+      } else {
+        performDelete();
+      }
+    };
+
     /**
      * =========================================================================
      * 4. INITIALISATION AU CHARGEMENT DE LA PAGE
@@ -1520,6 +1896,9 @@
           switchView(state.currentView);
           if (state.currentView === 'tasks') {
             updateTaskFilterPill(state.taskFilter);
+          }
+          if (state.currentView === 'calendar') {
+            updateCalendarDayPill();
           }
         },
         { passive: true }
@@ -1672,6 +2051,49 @@
           showToast('Tâches terminées effacées');
         }
       });
+
+      document.getElementById('cal-prev-btn')?.addEventListener('click', () => {
+        state.calendarMonthDate = new Date(
+          state.calendarMonthDate.getFullYear(),
+          state.calendarMonthDate.getMonth() - 1,
+          1
+        );
+        renderCalendar();
+      });
+
+      document.getElementById('cal-next-btn')?.addEventListener('click', () => {
+        state.calendarMonthDate = new Date(
+          state.calendarMonthDate.getFullYear(),
+          state.calendarMonthDate.getMonth() + 1,
+          1
+        );
+        renderCalendar();
+      });
+
+      document.getElementById('cal-today-btn')?.addEventListener('click', () => {
+        const now = new Date();
+        state.calendarMonthDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        state.selectedDateKey = toISODateKey(now);
+        renderCalendar();
+      });
+
+      document.getElementById('calendar-event-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('calendar-event-input');
+        const text = input?.value.trim() || '';
+        if (!text) return;
+
+        state.events.unshift({
+          id: 'ev-' + Date.now(),
+          date: state.selectedDateKey,
+          text
+        });
+        input.value = '';
+        saveEvents();
+        renderCalendar();
+      });
+
+      renderCalendar();
     });
   </script>
 </body>
